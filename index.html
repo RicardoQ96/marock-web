@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marock · Hamburguesas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&amp;family=Bungee&amp;family=Shrikhand&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#1E1E1E;
+  --tarjeta:#2A2A2A;
+  --franja:#242424;
+  --boton:#2E2E2E;
+  --borde:#3A3A3A;
+  --negro:#121212;
+  --sombra:#0A0A0A;
+  --blanco:#FFFFFF;
+  --gris-claro:#CFCFCF;
+  --gris:#A8A8A8;
+  --sombra-blanca:#8C8C8C;
+  --gris-marca:#5F6166;
+  --rojo:#C82E36;
+  --rojo-oscuro:#A8222A;
+  --naranja:#DA831A;
+  --sombra-naranja:#8A4E0B;
+  --amarillo:#FFFD16;
+}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+body{margin:0;background:var(--fondo)}
+a{color:var(--naranja)}a:hover{color:var(--amarillo)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.card{background:var(--tarjeta);border:1px solid var(--borde);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;font:600 16px Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.star{clip-path:polygon(50.0% 0.0%, 59.8% 13.3%, 75.0% 6.7%, 76.9% 23.1%, 93.3% 25.0%, 86.7% 40.2%, 100.0% 50.0%, 86.7% 59.8%, 93.3% 75.0%, 76.9% 76.9%, 75.0% 93.3%, 59.8% 86.7%, 50.0% 100.0%, 40.2% 86.7%, 25.0% 93.3%, 23.1% 76.9%, 6.7% 75.0%, 13.3% 59.8%, 0.0% 50.0%, 13.3% 40.2%, 6.7% 25.0%, 23.1% 23.1%, 25.0% 6.7%, 40.2% 13.3%)}
+.btn{box-shadow:0 5px 0 var(--sombra-naranja);transition:transform .08s,box-shadow .08s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra-naranja)}
+.nav3d{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--boton);color:var(--blanco);text-decoration:none;font-weight:600;font-size:15px;box-shadow:0 5px 0 var(--sombra),inset 0 1px 0 rgba(255,255,255,0.10);transition:transform .08s,box-shadow .08s,background .15s}
+.nav3d:hover{background:var(--borde);color:var(--blanco)}
+.nav3d:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra),inset 0 1px 0 rgba(255,255,255,0.10)}
+.logo3d{display:inline-flex;transition:transform .08s}.logo3d:hover{transform:translateY(-2px)}.logo3d:active{transform:translateY(2px)}
+.pedi{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:0 18px;border-radius:12px;background:var(--blanco);color:var(--rojo);text-decoration:none;font:400 18px Bungee,sans-serif;letter-spacing:1px;white-space:nowrap;box-shadow:0 5px 0 var(--sombra-blanca);transition:transform .08s,box-shadow .08s}
+.pedi::before,.pedi::after{content:"";display:block;width:100%;height:3px;background:var(--fondo)}
+.pedi:hover{color:var(--rojo-oscuro)}
+.pedi:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra-blanca)}
+.maps{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:10px;background:var(--boton);color:var(--blanco);text-decoration:none;font:600 14px Inter,sans-serif;white-space:nowrap;box-shadow:0 4px 0 var(--sombra),inset 0 1px 0 rgba(255,255,255,0.10);transition:transform .08s,box-shadow .08s,background .15s}
+.maps svg{color:var(--rojo)}
+.maps:hover{background:var(--borde);color:var(--blanco)}
+.maps:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sombra),inset 0 1px 0 rgba(255,255,255,0.10)}
+.card>div:first-child{position:relative}.card>div:first-child>img{position:absolute;top:14px;left:14px;width:calc(100% - 28px);height:calc(100% - 28px);max-width:none!important}
+.fija{position:sticky;top:0;z-index:50;background:rgba(30,30,30,0.96);backdrop-filter:blur(6px)}
+section[id],#menu{scroll-margin-top:100px}
+.ctl{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.car{border-radius:28px;overflow:hidden;border:1px solid var(--borde)}
+.track{display:flex;width:200%;animation:desliza 14s infinite}
+.slide{width:50%;flex:none}
+@keyframes desliza{0%,46%{transform:translateX(0)}50%,96%{transform:translateX(-50%)}100%{transform:translateX(0)}}
+.carwrap:hover .track,.carwrap:hover .tab{animation-play-state:paused}
+.tabs{display:flex;justify-content:center;gap:12px;margin-top:22px}
+.tab{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:999px;cursor:pointer;font:600 14px Inter,sans-serif;color:var(--gris-claro);background:var(--boton);box-shadow:0 4px 0 var(--sombra);transition:transform .08s,box-shadow .08s}
+.tab:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sombra)}
+.t1{animation:tab1 14s infinite}.t2{animation:tab2 14s infinite}
+@keyframes tab1{0%,47.9%{background:var(--rojo);color:var(--blanco)}48%,97.9%{background:var(--boton);color:var(--gris-claro)}98%,100%{background:var(--rojo);color:var(--blanco)}}
+@keyframes tab2{0%,47.9%{background:var(--boton);color:var(--gris-claro)}48%,97.9%{background:var(--rojo);color:var(--blanco)}98%,100%{background:var(--boton);color:var(--gris-claro)}}
+#vermenu:checked~.car .track{animation:none;transform:translateX(-50%)}
+#vermenu:checked~.tabs .tab{animation:none}#vermenu:checked~.tabs .t2{background:var(--rojo);color:var(--blanco)}
+#sl1:checked~.car .track{animation:none;transform:translateX(0);transition:transform .4s}
+#sl2:checked~.car .track{animation:none;transform:translateX(-50%);transition:transform .4s}
+#sl1:checked~.tabs .tab,#sl2:checked~.tabs .tab{animation:none;background:var(--boton);color:var(--gris-claro)}
+#sl1:checked~.tabs .t1,#sl2:checked~.tabs .t2{background:var(--rojo);color:var(--blanco)}
+.full{display:none;margin-top:48px}#vermenu:checked~.full{display:block}
+.vermas{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;margin:28px auto 0;min-height:52px;padding:0 28px;border-radius:12px;background:var(--blanco);color:var(--rojo);font:400 17px Bungee,sans-serif;letter-spacing:1px;cursor:pointer;box-shadow:0 5px 0 var(--sombra-blanca);transition:transform .08s,box-shadow .08s}
+.vermas:hover{color:var(--rojo-oscuro)}.vermas:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra-blanca)}
+.vermas svg{transition:transform .2s}#vermenu:checked~.car .vermas svg{transform:rotate(180deg)}
+.lbl-abierto,#vermenu:checked~.car .lbl-cerrado{display:none}#vermenu:checked~.car .lbl-abierto{display:inline}
+@media (prefers-reduced-motion:reduce){.track,.tab{animation:none}}
+@media (max-width:720px){.top3{grid-template-columns:repeat(3,78%)!important;overflow-x:auto}.slide{padding:24px 20px!important}}
+.btn.dark{box-shadow:0 5px 0 var(--sombra)}.btn.dark:active{box-shadow:0 1px 0 var(--sombra)}
+.price{display:inline-flex;align-items:center;justify-content:center;padding:7px 18px;background:var(--blanco);color:var(--fondo);font:400 17px Bungee,sans-serif;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%)}
+.tit{font-family:Bungee,sans-serif;font-weight:400;color:var(--rojo);letter-spacing:1px}
+.add{background:var(--naranja);color:var(--fondo);min-height:44px;padding:0 18px;font-size:15px}
+@media (max-width:720px){.wrap{padding:0 20px}.hero{flex-direction:column}.navlinks{display:none !important}.logobox{flex:none !important}}
+
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:rgba(18,18,18,.97);border-top:1px solid var(--borde)}
+.barra.on{display:block}
+.barra .btn{width:100%;max-width:560px;margin:0 auto;display:flex;justify-content:space-between;background:var(--naranja);color:var(--fondo)}
+body.conbarra{padding-bottom:88px}
+.modal{position:fixed;inset:0;z-index:100;display:none;background:rgba(0,0,0,.72);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal.on{display:block}
+.panel{max-width:560px;margin:0 auto;min-height:100%;background:var(--fondo);padding:20px;box-sizing:border-box;font-family:Inter,sans-serif;color:var(--blanco)}
+.linea{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--borde)}
+.linea .info{flex:1;min-width:0}
+.linea .nom{font-weight:600}
+.linea .pre{color:var(--gris);font-size:14px}
+.linea label.sin{display:flex;align-items:center;gap:6px;color:var(--gris-claro);font-size:13px;margin-top:6px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:36px;height:36px;border-radius:10px;border:0;background:var(--boton);color:var(--blanco);font:700 18px Inter,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--sombra)}
+.qty span{min-width:20px;text-align:center;font-weight:700}
+.campo label.t{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+.campo input[type=text],.campo textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid var(--borde);background:var(--tarjeta);color:var(--blanco);font:16px Inter,sans-serif}
+.campo textarea{min-height:70px;resize:vertical}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.op{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:var(--boton);border:1px solid var(--borde);font-size:15px;cursor:pointer}
+.err{color:#ff8a8a;font-size:14px;margin-top:12px;min-height:20px}
+.fila{display:flex;justify-content:space-between;font-size:16px;margin:8px 0}
+.fila.total{font-weight:700;font-size:19px;margin-top:12px}
+.aviso{background:var(--tarjeta);border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin:14px 0 4px;color:var(--gris-claro);font-size:14px;line-height:1.45}
+.ind{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--tarjeta);font-size:13px;color:var(--gris-claro)}
+.ind .qty button{width:30px;height:30px;font-size:16px}
+.slide{box-sizing:border-box}
+.vermas{max-width:100%;box-sizing:border-box}
+@media (max-width:720px){
+  /* sin carrusel: promo arriba, luego las más pedidas, luego el resto del menú */
+  #promo{padding-top:48px!important;padding-bottom:48px!important}
+  .track{display:block!important;width:100%!important;animation:none!important;transform:none!important}
+  .slide{width:100%!important}
+  .slide:first-child{padding:0!important}
+  .slide+.slide{border-top:1px solid var(--borde)}
+  .tabs,.vermas{display:none!important}
+  .full{display:block!important;margin-top:32px}
+  .full>div{grid-template-columns:1fr!important;gap:12px!important}
+  .top3{display:flex!important;flex-direction:column;gap:12px!important;overflow:visible!important}
+  /* tarjetas compactas: foto a la izquierda, datos a la derecha */
+  .card{flex-direction:row!important;border-radius:16px}
+  .card>div:first-child{width:96px!important;flex:none;aspect-ratio:auto!important;padding:0!important;align-self:stretch;min-height:112px}
+  .card>div:first-child>img{top:6px;left:6px;width:calc(100% - 12px);height:calc(100% - 12px);max-width:none!important}
+  .card>div:nth-child(2){padding:12px 14px!important;gap:6px!important;min-width:0}
+  .card h3{font-size:17px!important}
+  .card p{font-size:13px!important;line-height:1.4!important}
+  .card .price{font-size:15px;padding:5px 12px}
+  .card .add{min-height:38px;padding:0 14px;font-size:14px}
+  .card>div:nth-child(2)>div:last-child{margin-top:0!important}
+  .slide:first-child div[style*="min-height: 440px"]{min-height:0!important;padding:32px 20px!important}
+  .slide:first-child img{max-width:260px!important}
+}
+.card>div:first-child>img.foto-corte{object-fit:cover;object-position:60% 42%;border-radius:6px}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, sans-serif; color: var(--blanco); background: var(--fondo); min-height: 100vh">
+
+<header class="fija" style="border-bottom: 1px solid var(--borde)">
+<div class="wrap" style="display: flex; align-items: center; justify-content: space-between; height: 88px; gap: 24px">
+<nav style="display: flex; gap: 12px; align-items: center">
+<a href="#menu" class="pedi">Pedí ahora</a>
+<span class="navlinks" style="display: flex; gap: 12px">
+<a href="#menu" class="nav3d">Menú</a>
+<a href="#promo" class="nav3d">Promo</a>
+<a href="#como" class="nav3d">Cómo pedir</a>
+<a href="#contacto" class="nav3d">Contacto</a>
+</span>
+</nav>
+<a href="#" class="logo3d" aria-label="Marock, ir al inicio"><img src="img/marock-logo-texto.png" alt="Marock" style="height: 40px; width: auto; display: block"></a>
+</div>
+</header>
+
+<section class="wrap hero" style="display: flex; gap: 56px; align-items: center; padding-top: 72px; padding-bottom: 72px">
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: inline-flex; align-self: flex-start; padding: 8px 14px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 14px; font-weight: 700">Delivery y retiro en el local</div>
+<h1 style="margin: 0; font-family: Bungee, sans-serif; font-weight: 400; font-size: 46px; line-height: 1.1; color: var(--blanco)">Hamburguesas que se piden <span style="color: var(--rojo)">en un toque.</span></h1>
+<p style="margin: 0; font-size: 19px; line-height: 1.55; color: var(--gris-claro); max-width: 480px">Elegí del menú, pagá como te quede cómodo y te avisamos por WhatsApp cuando sale tu pedido.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="#menu" class="btn" style="background: var(--naranja); color: var(--fondo)">Ver el menú</a>
+<a href="#como" class="btn dark" style="background: var(--boton); color: var(--blanco)">Cómo funciona</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: var(--gris); font-size: 15px"><span style="flex-basis: 100%">Abierto de lunes a sábado, de 20:30 a 23:30</span><span style="flex-basis: 100%; color: var(--amarillo); font-weight: 600">Tenemos demora de 35/40 minutos. Si sale antes, te avisamos.</span><span>Martín de Loyola Oeste 249, San Luis</span><a href="https://www.google.com/maps/search/?api=1&amp;query=Mart%C3%ADn+de+Loyola+Oeste+297%2C+San+Luis%2C+Argentina" target="_blank" rel="noopener" class="maps"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Cómo llegar</a></div>
+</div>
+<div class="logobox" style="flex: 1 1 0; min-width: 0; width: 100%; aspect-ratio: 5 / 4; box-sizing: border-box; padding: 28px; border-radius: 28px; background: var(--negro); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; border: 2px solid var(--blanco)">
+<div aria-hidden="true" style="position: absolute; left: -20%; bottom: 12%; width: 140%; height: 56px; background: var(--gris-marca); transform: rotate(-32deg)"></div>
+<div aria-hidden="true" style="position: absolute; left: -20%; bottom: 30%; width: 140%; height: 4px; background: var(--blanco); transform: rotate(-32deg)"></div>
+<div aria-hidden="true" style="position: absolute; right: -10px; top: -10px; width: 150px; height: 150px; background: var(--rojo); clip-path: polygon(100% 0, 100% 100%, 0 0)"></div>
+<img src="img/doble-queso.webp" alt="Hamburguesa Doble queso" style="position: absolute; top: 28px; left: 28px; width: calc(100% - 56px); height: calc(100% - 56px); object-fit: contain">
+</div>
+</section>
+
+<section style="border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); background: var(--franja)">
+<div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; padding-top: 32px; padding-bottom: 32px">
+<div style="display: flex; gap: 14px; align-items: center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--naranja)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.5" r="1.8"></circle><circle cx="17" cy="17.5" r="1.8"></circle></svg>
+<div><div style="font-weight: 600; font-size: 16px">Delivery o retiro</div><div id="envioTexto" style="color: var(--gris); font-size: 14px">Te lo llevamos o lo pasás a buscar</div></div>
+</div>
+<div style="display: flex; gap: 14px; align-items: center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--naranja)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M3 10h18"></path><path d="M7 15h3"></path></svg>
+<div><div style="font-weight: 600; font-size: 16px">Pagá como quieras</div><div style="color: var(--gris); font-size: 14px">Efectivo, transferencia o tarjeta</div></div>
+</div>
+<div style="display: flex; gap: 14px; align-items: center">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--naranja)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<div><div style="font-weight: 600; font-size: 16px">Te avisamos</div><div style="color: var(--gris); font-size: 14px">Confirmamos y te escribimos cuando sale</div></div>
+</div>
+</div>
+</section>
+
+<div class="wrap" role="presentation" style="display: flex; align-items: center; gap: 16px; padding-top: 8px; padding-bottom: 8px"><div style="flex: 1; height: 2px; background: var(--blanco)"></div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--rojo)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--blanco)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--rojo)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg><div style="flex: 1; height: 2px; background: var(--blanco)"></div></div>
+<section id="promo" class="wrap carwrap" style="padding-top: 88px; padding-bottom: 88px; position: relative">
+<div id="menu" style="position: absolute; top: 0"></div>
+<input type="radio" name="slide" id="sl1" class="ctl" aria-label="Ver la promo semanal">
+<input type="radio" name="slide" id="sl2" class="ctl" aria-label="Ver las más pedidas">
+<input type="checkbox" id="vermenu" class="ctl" aria-label="Ver el menú completo">
+<div class="car">
+<div class="track">
+<div class="slide">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); height: 100%">
+<div style="background: var(--fondo); padding: 48px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+<h2 style="margin: 0; font-family: 'Bowlby One', sans-serif; font-size: 52px; line-height: 1.02; color: var(--blanco)">PROMO<br>MAROCK<br>SEMANAL</h2>
+<div style="font-family: Shrikhand, cursive; font-size: 32px; color: var(--amarillo); transform: rotate(-4deg); transform-origin: left; align-self: flex-start">¡Va con papas!</div>
+<div style="font-family: 'Bowlby One', sans-serif; font-size: 30px; color: var(--amarillo); margin-top: 8px">AMERICANA</div>
+<div style="color: var(--gris); font-size: 15px; font-weight: 600">Promo de la semana</div>
+<a href="#" id="pedirPromo" class="btn" style="background: var(--naranja); color: var(--fondo); align-self: flex-start; margin-top: 10px">Pedir la promo</a>
+<div style="color: var(--gris); font-size: 14px; max-width: 360px; line-height: 1.4">¿Querés una individual más? Sumala a tu pedido a mitad de precio.</div>
+</div>
+<div style="background: var(--naranja); padding: 40px; position: relative; display: flex; align-items: center; justify-content: center; min-height: 440px">
+<img src="img/americana.webp" alt="Hamburguesa Americana" style="width: 100%; max-width: 420px; aspect-ratio: 1 / 1; object-fit: contain">
+<div class="star" style="position: absolute; top: 24px; left: 24px; width: 180px; height: 180px; background: var(--rojo); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg); font-family: 'Bowlby One', sans-serif; color: var(--amarillo); line-height: 1.05; text-align: center">
+<span style="font-size: 34px">2X1</span>
+<span id="promoPrecio" style="font-size: 28px">$14.500</span>
+</div>
+</div>
+</div>
+</div>
+<div class="slide" style="background: var(--fondo); padding: 40px 48px; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: 28px">
+<div>
+<div style="display: flex; align-items: center; gap: 10px; color: var(--blanco); font-size: 14px; font-weight: 700; letter-spacing: 2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--rojo)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg>NUESTRO MENÚ</div>
+<h2 class="tit" style="margin: 10px 0 0; font-size: 40px; line-height: 1.1">Las más pedidas</h2>
+<div style="width: 180px; height: 8px; background: var(--blanco); margin-top: 12px"></div>
+</div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; max-width: 340px">Las marcadas ×2 traen dos hamburguesas.</p>
+</div>
+<div class="top3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/barbacoa.webp" alt="Hamburguesa Barbacoa" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Barbacoa</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con dos carnes de 100 gr, cheddar y barbacoa. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="barbacoa">$16.000</span>
+<button class="btn add" data-key="barbacoa">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/doble-queso.webp" alt="Hamburguesa Doble queso" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Doble queso</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con dos carnes de 100 gr y doble cheddar. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="doble queso">$16.000</span>
+<button class="btn add" data-key="doble queso">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/americana.webp" alt="Hamburguesa Americana" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Americana</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con dos carnes de 100 gr, cheddar, panceta y huevo. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="americana">$16.000</span>
+<button class="btn add" data-key="americana">Agregar</button>
+</div>
+</div>
+</article>
+
+</div>
+<label for="vermenu" class="vermas"><span class="lbl-cerrado">Ver el menú completo (7 más)</span><span class="lbl-abierto">Ocultar el menú completo</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label>
+</div>
+</div>
+</div>
+<div class="tabs">
+<label for="sl1" class="tab t1">Promo semanal</label>
+<label for="sl2" class="tab t2">Las más pedidas</label>
+</div>
+<div class="full">
+<h3 class="tit" style="margin: 0 0 24px; font-size: 28px">Más del menú</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
+
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/clasica.webp" alt="Hamburguesa Clásica" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Clásica</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con una carne de 100 gr, cheddar y panceta. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="clasica">$14.500</span>
+<button class="btn add" data-key="clasica">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/completa.webp" alt="Hamburguesa Completa" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Completa</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con dos carnes de 100 gr, cheddar, huevo, lechuga y tomate. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="completa">$17.500</span>
+<button class="btn add" data-key="completa">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/palta.webp" alt="Hamburguesa Palta" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Palta</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con una carne de 100 gr, cheddar y huevo. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="palta">$14.500</span>
+<button class="btn add" data-key="palta">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img class="foto-corte" src="img/triple-queso.webp" alt="Hamburguesa Triple queso">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Triple queso</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con tres carnes de 100 gr y cheddar. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="triple queso">$19.500</span>
+<button class="btn add" data-key="triple queso">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/marock-especial.webp" alt="Hamburguesa Marock especial" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Marock especial</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--rojo); color: var(--blanco); font-size: 13px; font-weight: 700">×2</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">2 hamburguesas, cada una con cuatro carnes de 100 gr, cheddar, jamón y extra panceta. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="marock especial">$31.500</span>
+<button class="btn add" data-key="marock especial">Agregar</button>
+</div>
+</div>
+</article>
+
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img class="foto-corte" src="img/triple-queso.webp" alt="Hamburguesa Triple queso individual">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Triple queso individual</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--gris-claro); color: var(--fondo); font-size: 13px; font-weight: 700">×1</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">1 hamburguesa con tres carnes de 100 gr y extra cheddar. ¡Va con papas!</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="tqindividual">$15.000</span>
+<button class="btn add" data-key="tqindividual">Agregar</button>
+</div>
+</div>
+</article>
+<article class="card">
+<div style="width: 100%; aspect-ratio: 16 / 10; box-sizing: border-box; padding: 14px; background: var(--negro); display: flex; align-items: center; justify-content: center">
+<img src="img/doble-queso.webp" alt="Hamburguesa Doble individual" style="height: 100%; max-width: 100%; object-fit: contain">
+</div>
+<div style="padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Doble individual</h3><span style="flex: none; padding: 4px 10px; border-radius: 999px; background: var(--gris-claro); color: var(--fondo); font-size: 13px; font-weight: 700">×1</span></div>
+<p style="margin: 0; color: var(--gris); font-size: 14px; line-height: 1.5; flex: 1">1 hamburguesa con dos carnes de 100 gr y doble cheddar. ¡Va con papas! También la podés pedir BBQ o americana: aclaralo en las observaciones.</p>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px">
+<span class="price" data-precio="dobleindividual">$10.000</span>
+<button class="btn add" data-key="dobleindividual">Agregar</button>
+</div>
+</div>
+</article>
+
+</div>
+<label for="vermenu" class="vermas">Ver menos<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(180deg)"><path d="M6 9l6 6 6-6"/></svg></label>
+</div>
+</section>
+
+<div class="wrap" role="presentation" style="display: flex; align-items: center; gap: 16px; padding-top: 8px; padding-bottom: 8px"><div style="flex: 1; height: 2px; background: var(--blanco)"></div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--rojo)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--blanco)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color: var(--rojo)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11c0-3.9 3.6-6 8-6s8 2.1 8 6z"></path><path d="M3 14c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"></path><path d="M4 17.5h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18z"></path></svg><div style="flex: 1; height: 2px; background: var(--blanco)"></div></div>
+
+<section id="como" style="background: var(--negro); color: var(--blanco); position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; right: -8%; top: 40%; width: 70%; height: 64px; background: var(--gris-marca); transform: rotate(-28deg)"></div>
+<div aria-hidden="true" style="position: absolute; right: -8%; top: 58%; width: 70%; height: 4px; background: var(--blanco); transform: rotate(-28deg)"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: 220px; height: 220px; background: var(--rojo); clip-path: polygon(0 0, 100% 100%, 0 100%)"></div>
+<div class="wrap" style="padding-top: 80px; padding-bottom: 80px; position: relative">
+<h2 class="tit" style="margin: 0; font-size: 44px; line-height: 1.1">Pedir es así de fácil</h2>
+<div style="width: 180px; height: 8px; background: var(--blanco); margin: 12px 0 40px"></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px">
+<div style="position: relative; background: var(--fondo); border: 2px solid var(--blanco); padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<div class="tit" style="font-size: 44px; line-height: 1">1</div>
+<h3 style="margin: 0; font-size: 20px; color: var(--blanco)">Armá tu pedido</h3>
+<p style="margin: 0; color: var(--gris-claro); font-size: 15px; line-height: 1.5">Sumá las hamburguesas que quieras y elegí cuántas de cada una.</p>
+</div>
+<div style="position: relative; background: var(--fondo); border: 2px solid var(--blanco); padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<div class="tit" style="font-size: 44px; line-height: 1">2</div>
+<h3 style="margin: 0; font-size: 20px; color: var(--blanco)">Dejá tus datos</h3>
+<p style="margin: 0; color: var(--gris-claro); font-size: 15px; line-height: 1.5">Tu nombre y la dirección para el delivery, o elegí retirarlo en el local. Pagás en efectivo, transferencia o tarjeta.</p>
+</div>
+<div style="position: relative; background: var(--fondo); border: 2px solid var(--blanco); padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<div class="tit" style="font-size: 44px; line-height: 1">3</div>
+<h3 style="margin: 0; font-size: 20px; color: var(--blanco)">Confirmamos por WhatsApp</h3>
+<p style="margin: 0; color: var(--gris-claro); font-size: 15px; line-height: 1.5">Te escribimos para confirmar el pedido y te avisamos cuando sale hacia tu casa.</p>
+</div>
+</div>
+</div>
+</section>
+
+<footer id="contacto" style="border-top: 1px solid var(--borde)">
+<div class="wrap" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; padding-top: 56px; padding-bottom: 56px">
+<div>
+<img src="img/marock-logo-texto.png" alt="Marock" style="height: 44px; width: auto; display: block">
+<p style="margin: 12px 0 0; color: var(--gris); font-size: 14px">Hamburguesas para pedir y disfrutar.</p>
+</div>
+<div><div style="font-weight: 600; margin-bottom: 8px">Horarios</div><div style="color: var(--gris); font-size: 14px; line-height: 1.6">Lunes a sábado<br>20:30 a 23:30</div></div>
+<div><div style="font-weight: 600; margin-bottom: 8px">Retiro en el local</div><div style="color: var(--gris); font-size: 14px; line-height: 1.6">Martín de Loyola Oeste 249</div><div style="margin-top: 12px"><a href="https://www.google.com/maps/search/?api=1&amp;query=Mart%C3%ADn+de+Loyola+Oeste+297%2C+San+Luis%2C+Argentina" target="_blank" rel="noopener" class="maps"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>Cómo llegar</a></div></div>
+<div><div style="font-weight: 600; margin-bottom: 8px">Contacto</div><div style="color: var(--gris); font-size: 14px; line-height: 1.6"><a href="https://wa.me/5492664039972" target="_blank" rel="noopener">WhatsApp 266 403-9972</a></div></div>
+</div>
+</footer>
+
+
+<div class="barra" id="barra"><button type="button" class="btn" id="verPedido"><span id="barraN"></span><span id="barraT"></span></button></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="tituloPedido">
+<div class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<h2 id="tituloPedido" class="tit" style="margin:0;font-size:26px">Tu pedido</h2>
+<div style="display:flex;gap:8px">
+<button type="button" class="btn" id="seguir" style="background:var(--naranja);color:var(--fondo);min-height:40px;padding:0 16px;font-size:15px">Seguir pidiendo</button>
+<button type="button" class="btn dark" id="cerrar" style="background:var(--boton);color:var(--blanco);min-height:40px;padding:0 16px;font-size:15px">Cerrar</button>
+</div>
+</div>
+<div class="aviso" id="demora" style="color:var(--blanco);border-color:var(--naranja)">Tenemos demora de 35/40 minutos. Si sale antes, te avisamos.</div>
+<div id="aviso" class="aviso" hidden></div>
+<div id="lineas"></div>
+<div style="margin-top:16px">
+<div class="fila"><span>Subtotal</span><span id="subtotal"></span></div>
+<div class="fila" id="filaEnvio"><span>Envío</span><span id="envioMonto"></span></div>
+<div class="fila total"><span>Total</span><span id="total"></span></div>
+</div>
+<form id="form" class="campo" novalidate>
+<label class="t" for="nombre">Tu nombre</label>
+<input type="text" id="nombre" autocomplete="name" maxlength="60">
+<label class="t">¿Cómo lo querés?</label>
+<div class="opts">
+<label class="op"><input type="radio" name="entrega" value="Delivery" checked> Delivery</label>
+<label class="op"><input type="radio" name="entrega" value="Retiro en el local"> Retiro en el local</label>
+</div>
+<div id="bloqueDir">
+<label class="t" for="direccion">Dirección de entrega</label>
+<input type="text" id="direccion" autocomplete="street-address" maxlength="120" placeholder="Calle, número, barrio">
+</div>
+<label class="t">Forma de pago</label>
+<div class="opts">
+<label class="op"><input type="radio" name="pago" value="Efectivo" checked> Efectivo</label>
+<label class="op"><input type="radio" name="pago" value="Transferencia"> Transferencia</label>
+<label class="op"><input type="radio" name="pago" value="Tarjeta"> Tarjeta</label>
+</div>
+<label class="t" for="obs">Observaciones (opcional)</label>
+<textarea id="obs" maxlength="300" placeholder="Sin cebolla, aclaraciones, etc."></textarea>
+<div class="err" id="err" role="alert"></div>
+<button type="submit" class="btn" style="width:100%;margin-top:8px;background:var(--naranja);color:var(--fondo)">Enviar pedido por WhatsApp</button>
+<p style="color:var(--gris);font-size:13px;margin:12px 0 0">Se abre tu WhatsApp con el pedido escrito. Lo confirmamos por ahí.</p>
+</form>
+</div>
+</div>
+<script>
+(function () {
+  var WA = '5492664039972';
+  var ENVIO = 2000;               // se pisa con "envio" de menu.json
+  var PROMO = 'bbqsemanal';       // nombre en Marock de la promo semanal 2x1
+  var fmt = function (n) { return '$' + Number(n).toLocaleString('es-AR'); };
+  var $ = function (id) { return document.getElementById(id); };
+  var items = {};
+  var carrito = {};
+
+  // Promo semanal: no tiene tarjeta, vive en la portada.
+  items[PROMO] = { nombre: 'Promo semanal 2x1', precio: 14500, disp: true, dos: true, botones: [], precios: [$('promoPrecio')] };
+
+  document.querySelectorAll('.add[data-key]').forEach(function (b) {
+    var k = b.getAttribute('data-key');
+    var card = b.closest('.card');
+    var p = card.querySelector('[data-precio]');
+    if (!items[k]) {
+      items[k] = {
+        nombre: card.querySelector('h3').textContent.trim(),
+        precio: parseInt(p.textContent.replace(/\D/g, ''), 10),
+        dos: card.textContent.indexOf('×2') !== -1,
+        disp: true, botones: [], precios: []
+      };
+    }
+    items[k].botones.push(b);
+    items[k].precios.push(p);
+    b.addEventListener('click', function () { agregar(k); });
+  });
+
+  // Precios, envío y disponibilidad desde menu.json (lo genera Marock desde la base).
+  // Los precios los publica Marock en el repositorio de datos de GitHub (ver PublicarGitHub.java).
+  // Poné entre las comillas tu usuario de GitHub. Si queda vacío, se lee el menu.json que está al lado de esta página.
+  var USUARIO_GITHUB = 'ricardoq96';
+  var FUENTE = USUARIO_GITHUB
+    ? 'https://raw.githubusercontent.com/' + encodeURIComponent(USUARIO_GITHUB) + '/marock-menu/main/menu.json'
+    : 'menu.json';
+  fetch(FUENTE, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) return;
+    if (typeof d.envio === 'number' && d.envio >= 0 && d.envio <= 20000) ENVIO = d.envio;
+    Object.keys(items).forEach(function (k) {
+      var x = d.items && d.items[k];
+      if (!x) return;
+      if (typeof x.precio === 'number' && x.precio >= 100 && x.precio <= 200000) {
+        items[k].precio = x.precio;
+        items[k].precios.forEach(function (p) { p.textContent = fmt(x.precio); });
+      }
+      if (x.disponible === false) {
+        items[k].disp = false;
+        items[k].botones.forEach(function (b) { b.disabled = true; b.textContent = 'Agotado'; b.style.opacity = '.5'; });
+        delete carrito[k];
+      }
+    });
+    render();
+  }).catch(function () {});
+
+  function mitad(k) { return Math.round(items[k].precio / 2); }
+
+  function agregar(k) {
+    if (!items[k] || !items[k].disp) return;
+    if (!carrito[k]) carrito[k] = { n: 0, sin: false, ind: 0 };
+    carrito[k].n = Math.min(carrito[k].n + 1, 20);
+    render();
+  }
+  function cambiar(k, d) {
+    if (!carrito[k]) return;
+    carrito[k].n += d;
+    if (carrito[k].n <= 0) { delete carrito[k]; }
+    else if (carrito[k].ind > carrito[k].n) { carrito[k].ind = carrito[k].n; }
+    render();
+  }
+  // Una individual extra (a mitad de precio) por cada 2x1 del pedido.
+  function cambiarInd(k, d) {
+    var c = carrito[k];
+    if (!c || !items[k].dos) return;
+    c.ind = Math.max(0, Math.min(c.n, c.ind + d));
+    render();
+  }
+  function subtotal() {
+    var n = 0, t = 0;
+    Object.keys(carrito).forEach(function (k) {
+      var c = carrito[k];
+      n += c.n + c.ind;
+      t += c.n * items[k].precio + c.ind * mitad(k);
+    });
+    return { n: n, t: t };
+  }
+  function entrega() { return document.querySelector('input[name=entrega]:checked').value; }
+  function pago() { return document.querySelector('input[name=pago]:checked').value; }
+
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  }
+  function botonQty(txt, aria, fn) {
+    var b = el('button', null, txt);
+    b.type = 'button'; b.setAttribute('aria-label', aria);
+    b.addEventListener('click', fn);
+    return b;
+  }
+
+  function render() {
+    var s = subtotal();
+    var delivery = entrega() === 'Delivery';
+    var total = s.t + (delivery && s.n > 0 ? ENVIO : 0);
+    $('barra').classList.toggle('on', s.n > 0);
+    document.body.classList.toggle('conbarra', s.n > 0);
+    $('barraN').textContent = 'Ver pedido (' + s.n + ')';
+    $('barraT').textContent = fmt(s.t);
+    $('subtotal').textContent = fmt(s.t);
+    $('filaEnvio').style.display = delivery ? '' : 'none';
+    $('envioMonto').textContent = fmt(ENVIO);
+    $('total').textContent = fmt(total);
+    $('envioTexto').textContent = 'Delivery ' + fmt(ENVIO) + ' o retiro en el local';
+
+    var hayDos = Object.keys(carrito).some(function (k) { return items[k].dos; });
+    $('aviso').hidden = !hayDos;
+    $('aviso').textContent = 'Si querés sumar una hamburguesa individual a un 2x1, la tenés a mitad del precio. Solo se puede agregar junto con un 2x1 de tu pedido (una individual por cada 2x1).';
+
+    var cont = $('lineas');
+    cont.textContent = '';
+    Object.keys(carrito).forEach(function (k) {
+      var it = items[k], c = carrito[k];
+      var fila = el('div', 'linea');
+      fila.style.flexWrap = 'wrap';
+      var info = el('div', 'info');
+      info.appendChild(el('div', 'nom', it.nombre));
+      info.appendChild(el('div', 'pre', fmt(it.precio) + ' c/u'));
+      var lab = el('label', 'sin');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = c.sin;
+      cb.addEventListener('change', function () { c.sin = cb.checked; });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode('Pan sin TACC'));
+      info.appendChild(lab);
+      var q = el('div', 'qty');
+      q.appendChild(botonQty('−', 'Quitar uno de ' + it.nombre, function () { cambiar(k, -1); }));
+      q.appendChild(el('span', null, String(c.n)));
+      q.appendChild(botonQty('+', 'Sumar uno de ' + it.nombre, function () { agregar(k); }));
+      fila.appendChild(info); fila.appendChild(q);
+      if (it.dos) {
+        var ind = el('div', 'ind');
+        ind.style.flexBasis = '100%';
+        ind.appendChild(el('span', null, '+ Individual a mitad de precio (' + fmt(mitad(k)) + ')'));
+        var qi = el('div', 'qty');
+        qi.appendChild(botonQty('−', 'Quitar individual de ' + it.nombre, function () { cambiarInd(k, -1); }));
+        qi.appendChild(el('span', null, String(c.ind)));
+        qi.appendChild(botonQty('+', 'Sumar individual de ' + it.nombre, function () { cambiarInd(k, 1); }));
+        ind.appendChild(qi);
+        fila.appendChild(ind);
+      }
+      cont.appendChild(fila);
+    });
+    if (s.n === 0) $('modal').classList.remove('on');
+  }
+
+  function abrir() { $('modal').classList.add('on'); $('cerrar').focus(); }
+  function cerrar() { $('modal').classList.remove('on'); }
+  $('verPedido').addEventListener('click', abrir);
+  $('cerrar').addEventListener('click', cerrar);
+  // "Seguir pidiendo": vuelve al menú con el pedido intacto.
+  $('seguir').addEventListener('click', function () {
+    cerrar();
+    var m = $('menu'); if (m) m.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+
+  document.querySelectorAll('input[name=entrega]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      $('bloqueDir').style.display = entrega() === 'Delivery' ? '' : 'none';
+      render();
+    });
+  });
+
+  function abrirWhatsApp(texto) {
+    var a = document.createElement('a');
+    a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(texto);
+    a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var nombre = $('nombre').value.trim();
+    var dir = $('direccion').value.trim();
+    var delivery = entrega() === 'Delivery';
+    if (!nombre) { $('err').textContent = 'Escribí tu nombre.'; $('nombre').focus(); return; }
+    if (delivery && !dir) { $('err').textContent = 'Escribí la dirección de entrega.'; $('direccion').focus(); return; }
+    $('err').textContent = '';
+    var s = subtotal();
+    var l = ['Hola Marock! Quiero hacer un pedido:', ''];
+    Object.keys(carrito).forEach(function (k) {
+      var c = carrito[k], it = items[k];
+      var tacc = c.sin ? ' (Pan sin TACC)' : '';
+      l.push(c.n + 'x ' + it.nombre + tacc + ' - ' + fmt(c.n * it.precio));
+      if (c.ind > 0) l.push(c.ind + 'x ' + it.nombre + ' individual, a mitad de precio' + tacc + ' - ' + fmt(c.ind * mitad(k)));
+    });
+    l.push('');
+    if (delivery) {
+      l.push('Subtotal: ' + fmt(s.t));
+      l.push('Envío: ' + fmt(ENVIO));
+      l.push('Total: ' + fmt(s.t + ENVIO));
+    } else {
+      l.push('Total: ' + fmt(s.t));
+    }
+    l.push('Nombre: ' + nombre);
+    l.push('Entrega: ' + entrega());
+    if (delivery) l.push('Dirección: ' + dir);
+    l.push('Pago: ' + pago());
+    var obs = $('obs').value.trim();
+    if (obs) l.push('Observaciones: ' + obs);
+    abrirWhatsApp(l.join('\n'));
+  });
+
+  // La promo se suma al pedido como cualquier hamburguesa, y se abre el pedido para ofrecer la individual.
+  $('pedirPromo').addEventListener('click', function (e) {
+    e.preventDefault();
+    agregar(PROMO);
+    abrir();
+  });
+
+  render();
+})();
+</script>
+</div>
+</body>
+</html>
