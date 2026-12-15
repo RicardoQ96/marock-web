@@ -143,6 +143,29 @@ body.conbarra{padding-bottom:88px}
   .slide:first-child img{max-width:260px!important}
 }
 @media (max-width:380px){.pedi{font-size:15px;padding:0 12px}.logo3d img{height:30px!important}header .wrap{gap:12px!important}}
+/* celulares: tolerar letra grande del sistema; nada se corta, lo largo se achica o pasa a la línea de abajo */
+.tit,h1,h2,h3{overflow-wrap:anywhere}
+@media (max-width:720px){
+  .slide:first-child>div{grid-template-columns:minmax(0,1fr)!important}
+  .slide:first-child>div>div:first-child{padding:28px 22px!important}
+  .slide:first-child h2{font-size:min(52px,9vw)!important}
+  .slide:first-child div[style*="font-size: 32px"]{font-size:min(32px,7.5vw)!important}
+  .slide:first-child div[style*="font-size: 30px"]{font-size:min(30px,7.5vw)!important}
+  h2.tit{font-size:min(40px,8vw)!important}
+  #como h2.tit{font-size:min(44px,8.5vw)!important}
+  .card>div:nth-child(2)>div:first-child{flex-wrap:wrap}
+  .card>div:nth-child(2)>div:last-child{flex-wrap:wrap;gap:8px}
+  .card .add{white-space:nowrap}
+  .slide:first-child .star{width:150px!important;height:150px!important;top:16px!important;left:16px!important}
+  .slide:first-child .star span:first-child{font-size:28px!important}
+  .slide:first-child .star span+span{font-size:22px!important}
+}
+@media (max-width:440px){
+  .pedi{font-size:14px;padding:0 10px}
+  .logo3d img{height:28px!important}
+  header .wrap{gap:10px!important}
+  .card>div:first-child{width:78px!important}
+}
 .card>div:first-child>img.foto-corte{object-fit:cover;object-position:60% 42%;border-radius:6px}
 </style>
 </head>
