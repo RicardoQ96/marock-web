@@ -481,6 +481,13 @@ body.conbarra{padding-bottom:88px}
   var WA = '5492664039972';
   var ENVIO = 2000;               // se pisa con "envio" de menu.json
   var PROMO = 'bbqsemanal';       // nombre en Marock de la promo semanal 2x1
+  // Extras que se pueden sumar a cualquier hamburguesa del pedido (precio por unidad).
+  var EXTRAS = [
+    { id: 'panceta', nombre: 'Panceta', precio: 2500 },
+    { id: 'huevo', nombre: 'Huevo', precio: 2500 },
+    { id: 'cheddar', nombre: 'Cheddar', precio: 2500 },
+    { id: 'carne', nombre: 'Carne con cheddar', precio: 4000 }
+  ];
   // Descuento por fechas (hora de Argentina, inclusive). Se enciende y se apaga solo.
   // Aplica al total de la comida (sin el envío), incluidas las promos 2x1 y las individuales.
   var DESC = { pct: 10, desde: '2026-12-16', hasta: '2026-12-19', texto: 'del miércoles 16/12 al sábado 19/12' };
@@ -560,9 +567,27 @@ body.conbarra{padding-bottom:88px}
     render();
   }
 
+  // Extras: hasta 2 de cada uno por hamburguesa de la línea.
+  function montoExtras(c) {
+    return EXTRAS.reduce(function (a, e) { return a + (c.ex[e.id] || 0) * e.precio; }, 0);
+  }
+  function cantExtras(c) {
+    return EXTRAS.reduce(function (a, e) { return a + (c.ex[e.id] || 0); }, 0);
+  }
+  function recortarExtras(k) {
+    var c = carrito[k], max = burgers(k) * 2;
+    EXTRAS.forEach(function (e) { if ((c.ex[e.id] || 0) > max) c.ex[e.id] = max; });
+  }
+  function cambiarExtra(k, id, d) {
+    var c = carrito[k];
+    if (!c) return;
+    c.ex[id] = Math.max(0, Math.min(burgers(k) * 2, (c.ex[id] || 0) + d));
+    render();
+  }
+
   function agregar(k) {
     if (!items[k] || !items[k].disp) return;
-    if (!carrito[k]) carrito[k] = { n: 0, sin: 0, ind: 0 };
+    if (!carrito[k]) carrito[k] = { n: 0, sin: 0, ind: 0, ex: {}, exAb: false };
     carrito[k].n = Math.min(carrito[k].n + 1, 20);
     render();
   }
@@ -571,6 +596,7 @@ body.conbarra{padding-bottom:88px}
     carrito[k].n += d;
     if (carrito[k].n <= 0) { delete carrito[k]; }
     else if (carrito[k].ind > carrito[k].n) { carrito[k].ind = carrito[k].n; }
+    if (carrito[k]) recortarExtras(k);
     render();
   }
   // Una individual extra (a mitad de precio) por cada 2x1 del pedido.
@@ -578,6 +604,7 @@ body.conbarra{padding-bottom:88px}
     var c = carrito[k];
     if (!c || !items[k].dos) return;
     c.ind = Math.max(0, Math.min(c.n, c.ind + d));
+    recortarExtras(k);
     render();
   }
   function subtotal() {
@@ -585,7 +612,7 @@ body.conbarra{padding-bottom:88px}
     Object.keys(carrito).forEach(function (k) {
       var c = carrito[k];
       n += c.n + c.ind;
-      t += c.n * items[k].precio + c.ind * mitad(k);
+      t += c.n * items[k].precio + c.ind * mitad(k) + montoExtras(c);
     });
     return { n: n, t: t };
   }
@@ -670,6 +697,34 @@ body.conbarra{padding-bottom:88px}
       qs.appendChild(botonQty('+', 'Sumar pan sin TACC en ' + it.nombre, function () { cambiarSin(k, 1); }));
       sinFila.appendChild(qs);
       fila.appendChild(sinFila);
+
+      var exCant = cantExtras(c);
+      var exAbierto = c.exAb || exCant > 0;
+      var exCab = el('div', 'ind');
+      exCab.style.flexBasis = '100%';
+      exCab.appendChild(el('span', null, exCant > 0 ? 'Extras: ' + fmt(montoExtras(c)) : 'Extras (panceta, huevo, cheddar, carne)'));
+      if (exCant === 0) {
+        var qx = el('div', 'qty');
+        qx.appendChild(botonQty(c.exAb ? '−' : '+', (c.exAb ? 'Ocultar' : 'Mostrar') + ' extras de ' + it.nombre, function () { c.exAb = !c.exAb; render(); }));
+        exCab.appendChild(qx);
+      }
+      fila.appendChild(exCab);
+      if (exAbierto) {
+        EXTRAS.forEach(function (e) {
+          var fx = el('div', 'ind');
+          fx.style.flexBasis = '100%';
+          fx.appendChild(el('span', null, e.nombre + ' (+' + fmt(e.precio) + ' c/u)'));
+          var qe = el('div', 'qty');
+          qe.appendChild(botonQty('−', 'Quitar ' + e.nombre + ' de ' + it.nombre, function () { cambiarExtra(k, e.id, -1); }));
+          qe.appendChild(el('span', null, String(c.ex[e.id] || 0)));
+          qe.appendChild(botonQty('+', 'Sumar ' + e.nombre + ' a ' + it.nombre, function () { cambiarExtra(k, e.id, 1); }));
+          fx.appendChild(qe);
+          fila.appendChild(fx);
+        });
+        var nota = el('div', 'ind', 'Si son para una hamburguesa en particular, aclaralo en las observaciones.');
+        nota.style.flexBasis = '100%';
+        fila.appendChild(nota);
+      }
       cont.appendChild(fila);
     });
     if (s.n === 0) $('modal').classList.remove('on');
@@ -715,6 +770,10 @@ body.conbarra{padding-bottom:88px}
       var c = carrito[k], it = items[k];
       l.push(c.n + 'x ' + it.nombre + ' - ' + fmt(c.n * it.precio));
       if (c.ind > 0) l.push(c.ind + 'x ' + it.nombre + ' individual, a mitad de precio - ' + fmt(c.ind * mitad(k)));
+      EXTRAS.forEach(function (e) {
+        var q = c.ex[e.id] || 0;
+        if (q > 0) l.push('   Extra: ' + q + 'x ' + e.nombre + ' - ' + fmt(q * e.precio));
+      });
       if (c.sin > 0) {
         var tot = burgers(k);
         l.push('   Pan sin TACC: ' + (c.sin === tot ? 'todas' : c.sin + ' de ' + tot + ' (el resto, pan común)'));
