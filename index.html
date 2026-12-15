@@ -525,10 +525,18 @@ body.conbarra{padding-bottom:88px}
   }).catch(function () {});
 
   function mitad(k) { return Math.round(items[k].precio / 2); }
+  // Hamburguesas reales de una línea: los 2x1 traen 2 por unidad, más las individuales extra.
+  function burgers(k) { var c = carrito[k]; return c.n * (items[k].dos ? 2 : 1) + c.ind; }
+  function cambiarSin(k, d) {
+    var c = carrito[k];
+    if (!c) return;
+    c.sin = Math.max(0, Math.min(burgers(k), c.sin + d));
+    render();
+  }
 
   function agregar(k) {
     if (!items[k] || !items[k].disp) return;
-    if (!carrito[k]) carrito[k] = { n: 0, sin: false, ind: 0 };
+    if (!carrito[k]) carrito[k] = { n: 0, sin: 0, ind: 0 };
     carrito[k].n = Math.min(carrito[k].n + 1, 20);
     render();
   }
@@ -598,13 +606,8 @@ body.conbarra{padding-bottom:88px}
       var info = el('div', 'info');
       info.appendChild(el('div', 'nom', it.nombre));
       info.appendChild(el('div', 'pre', fmt(it.precio) + ' c/u'));
-      var lab = el('label', 'sin');
-      var cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.checked = c.sin;
-      cb.addEventListener('change', function () { c.sin = cb.checked; });
-      lab.appendChild(cb);
-      lab.appendChild(document.createTextNode('Pan sin TACC'));
-      info.appendChild(lab);
+      var total = burgers(k);
+      if (c.sin > total) c.sin = total;
       var q = el('div', 'qty');
       q.appendChild(botonQty('−', 'Quitar uno de ' + it.nombre, function () { cambiar(k, -1); }));
       q.appendChild(el('span', null, String(c.n)));
@@ -621,6 +624,17 @@ body.conbarra{padding-bottom:88px}
         ind.appendChild(qi);
         fila.appendChild(ind);
       }
+      var sinFila = el('div', 'ind');
+      sinFila.style.flexBasis = '100%';
+      var txt = 'Pan sin TACC: ' + c.sin + ' de ' + total + (total > 1 ? ' hamburguesas' : ' hamburguesa');
+      if (c.sin > 0 && c.sin < total) txt += ' (el resto, pan común)';
+      sinFila.appendChild(el('span', null, txt));
+      var qs = el('div', 'qty');
+      qs.appendChild(botonQty('−', 'Quitar pan sin TACC de ' + it.nombre, function () { cambiarSin(k, -1); }));
+      qs.appendChild(el('span', null, String(c.sin)));
+      qs.appendChild(botonQty('+', 'Sumar pan sin TACC en ' + it.nombre, function () { cambiarSin(k, 1); }));
+      sinFila.appendChild(qs);
+      fila.appendChild(sinFila);
       cont.appendChild(fila);
     });
     if (s.n === 0) $('modal').classList.remove('on');
@@ -663,9 +677,12 @@ body.conbarra{padding-bottom:88px}
     var l = ['Hola Marock! Quiero hacer un pedido:', ''];
     Object.keys(carrito).forEach(function (k) {
       var c = carrito[k], it = items[k];
-      var tacc = c.sin ? ' (Pan sin TACC)' : '';
-      l.push(c.n + 'x ' + it.nombre + tacc + ' - ' + fmt(c.n * it.precio));
-      if (c.ind > 0) l.push(c.ind + 'x ' + it.nombre + ' individual, a mitad de precio' + tacc + ' - ' + fmt(c.ind * mitad(k)));
+      l.push(c.n + 'x ' + it.nombre + ' - ' + fmt(c.n * it.precio));
+      if (c.ind > 0) l.push(c.ind + 'x ' + it.nombre + ' individual, a mitad de precio - ' + fmt(c.ind * mitad(k)));
+      if (c.sin > 0) {
+        var tot = burgers(k);
+        l.push('   Pan sin TACC: ' + (c.sin === tot ? 'todas' : c.sin + ' de ' + tot + ' (el resto, pan común)'));
+      }
     });
     l.push('');
     if (delivery) {
