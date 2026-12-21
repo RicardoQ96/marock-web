@@ -264,13 +264,13 @@ body.conbarra{padding-bottom:88px}
 <div style="background: var(--fondo); padding: 48px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
 <h2 style="margin: 0; font-family: 'Bowlby One', sans-serif; font-size: 52px; line-height: 1.02; color: var(--blanco)">PROMO<br>MAROCK<br>SEMANAL</h2>
 <div style="font-family: Shrikhand, cursive; font-size: 32px; color: var(--amarillo); transform: rotate(-4deg); transform-origin: left; align-self: flex-start">¡Va con papas!</div>
-<div style="font-family: 'Bowlby One', sans-serif; font-size: 30px; color: var(--amarillo); margin-top: 8px">DOBLE QUESO</div>
-<div style="color: var(--gris); font-size: 15px; font-weight: 600">Promo de la semana</div>
+<div style="font-family: 'Bowlby One', sans-serif; font-size: 30px; color: var(--amarillo); margin-top: 8px">AMERICANA</div>
+<div style="color: var(--gris); font-size: 15px; font-weight: 600">Promo de la semana · válida del 21/12 al 26/12</div>
 <a href="#" id="pedirPromo" class="btn" style="background: var(--naranja); color: var(--fondo); align-self: flex-start; margin-top: 10px">Pedir la promo</a>
 <div style="color: var(--gris); font-size: 14px; max-width: 360px; line-height: 1.4">¿Querés una individual más? Sumala a tu pedido a mitad de precio.</div>
 </div>
 <div style="background: var(--naranja); padding: 40px; position: relative; display: flex; align-items: center; justify-content: center; min-height: 440px">
-<img src="img/doble-queso.webp" alt="Hamburguesa Doble queso" style="width: 100%; max-width: 420px; aspect-ratio: 1 / 1; object-fit: contain">
+<img src="img/americana.webp" alt="Hamburguesa Americana" style="width: 100%; max-width: 420px; aspect-ratio: 1 / 1; object-fit: contain">
 <div class="star" style="position: absolute; top: 24px; left: 24px; width: 180px; height: 180px; background: var(--rojo); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg); font-family: 'Bowlby One', sans-serif; color: var(--amarillo); line-height: 1.05; text-align: center">
 <span style="font-size: 34px">2X1</span>
 <span id="promoPrecio" style="font-size: 28px">$14.500</span>
@@ -535,7 +535,7 @@ body.conbarra{padding-bottom:88px}
   var carrito = {};
 
   // Promo semanal: no tiene tarjeta, vive en la portada.
-  items[PROMO] = { nombre: 'Promo semanal 2x1', precio: 14500, disp: true, dos: true, botones: [], precios: [$('promoPrecio')] };
+  items[PROMO] = { nombre: 'Promo semanal 2x1 Americana', precio: 14500, disp: true, dos: true, botones: [], precios: [$('promoPrecio')] };
 
   document.querySelectorAll('.add[data-key]').forEach(function (b) {
     var k = b.getAttribute('data-key');
