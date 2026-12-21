@@ -264,16 +264,17 @@ body.conbarra{padding-bottom:88px}
 <div style="background: var(--fondo); padding: 48px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
 <h2 style="margin: 0; font-family: 'Bowlby One', sans-serif; font-size: 52px; line-height: 1.02; color: var(--blanco)">PROMO<br>MAROCK<br>SEMANAL</h2>
 <div style="font-family: Shrikhand, cursive; font-size: 32px; color: var(--amarillo); transform: rotate(-4deg); transform-origin: left; align-self: flex-start">¡Va con papas!</div>
-<div style="font-family: 'Bowlby One', sans-serif; font-size: 30px; color: var(--amarillo); margin-top: 8px">AMERICANA</div>
-<div style="color: var(--gris); font-size: 15px; font-weight: 600">Promo de la semana · válida del 21/12 al 26/12</div>
+<!-- Nombre, fechas, foto y precio de la promo los completa el script con PROMO_SEMANA. No se editan acá. -->
+<div id="promoNombre" style="font-family: 'Bowlby One', sans-serif; font-size: 30px; color: var(--amarillo); margin-top: 8px"></div>
+<div id="promoFechas" style="color: var(--gris); font-size: 15px; font-weight: 600"></div>
 <a href="#" id="pedirPromo" class="btn" style="background: var(--naranja); color: var(--fondo); align-self: flex-start; margin-top: 10px">Pedir la promo</a>
 <div style="color: var(--gris); font-size: 14px; max-width: 360px; line-height: 1.4">¿Querés una individual más? Sumala a tu pedido a mitad de precio.</div>
 </div>
 <div style="background: var(--naranja); padding: 40px; position: relative; display: flex; align-items: center; justify-content: center; min-height: 440px">
-<img src="img/americana.webp" alt="Hamburguesa Americana" style="width: 100%; max-width: 420px; aspect-ratio: 1 / 1; object-fit: contain">
+<img id="promoFoto" alt="" style="width: 100%; max-width: 420px; aspect-ratio: 1 / 1; object-fit: contain">
 <div class="star" style="position: absolute; top: 24px; left: 24px; width: 180px; height: 180px; background: var(--rojo); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg); font-family: 'Bowlby One', sans-serif; color: var(--amarillo); line-height: 1.05; text-align: center">
 <span style="font-size: 34px">2X1</span>
-<span id="promoPrecio" style="font-size: 28px">$14.500</span>
+<span id="promoPrecio" style="font-size: 28px"></span>
 </div>
 </div>
 </div>
@@ -503,7 +504,21 @@ body.conbarra{padding-bottom:88px}
 (function () {
   var WA = '5492664039972';
   var ENVIO = 2000;               // se pisa con "envio" de menu.json
-  var PROMO = 'bbqsemanal';       // nombre en Marock de la promo semanal 2x1
+  var PROMO = 'bbqsemanal';       // nombre en Marock de la promo semanal 2x1 (no cambia de semana a semana)
+
+  // ===== PROMO DE LA SEMANA: lo único que se cambia cada semana =====
+  // nombre: la hamburguesa, como querés que se lea (la portada la pone en mayúsculas).
+  // foto:   el archivo de la carpeta img (en minúsculas, sin espacios ni acentos, .webp).
+  // desde / hasta: fechas de la promo, con el formato año-mes-día.
+  // precio: precio de respaldo. El que manda es el de "bbqsemanal" en Marock (menu.json).
+  var PROMO_SEMANA = {
+    nombre: 'Americana',
+    foto:   'img/americana.webp',
+    desde:  '2026-12-21',
+    hasta:  '2026-12-26',
+    precio: 14500
+  };
+  // ===================================================================
   // Extras que se pueden sumar a cualquier hamburguesa del pedido (precio por unidad).
   var EXTRAS = [
     { id: 'panceta', nombre: 'Panceta', precio: 2500 },
@@ -513,7 +528,20 @@ body.conbarra{padding-bottom:88px}
   ];
   // Descuento por fechas (hora de Argentina, inclusive). Se enciende y se apaga solo.
   // Aplica al total de la comida (sin el envío), incluidas las promos 2x1 y las individuales.
-  var DESC = { pct: 10, desde: '2026-12-16', hasta: '2026-12-19', texto: 'del miércoles 16/12 al sábado 19/12' };
+  // nombre: cómo aparece en el pedido y en el WhatsApp (se le agrega el porcentaje).
+  // cartel: la frase de la franja roja de arriba (se le agregan el porcentaje y las fechas).
+  // Las fechas del cartel se arman solas desde desde/hasta.
+  var DESC = {
+    pct:    10,
+    desde:  '2026-12-16',
+    hasta:  '2026-12-19',
+    nombre: 'Descuento inauguración web',
+    cartel: '🎉 ¡Inauguramos nuestra página web!'
+  };
+  // '2026-12-21' -> 'lunes 21/12'. Se calcula en UTC para que no cambie el día por la zona horaria.
+  var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  function diaMes(f) { return f.slice(8, 10) + '/' + f.slice(5, 7); }
+  function conDia(f) { return DIAS[new Date(f + 'T12:00:00Z').getUTCDay()] + ' ' + diaMes(f); }
   function descuentoActivo() {
     var hoy = new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10); // hoy en Argentina (UTC-3)
     return hoy >= DESC.desde && hoy <= DESC.hasta;
@@ -534,8 +562,13 @@ body.conbarra{padding-bottom:88px}
   var items = {};
   var carrito = {};
 
-  // Promo semanal: no tiene tarjeta, vive en la portada.
-  items[PROMO] = { nombre: 'Promo semanal 2x1 Americana', precio: 14500, disp: true, dos: true, botones: [], precios: [$('promoPrecio')] };
+  // Promo semanal: no tiene tarjeta, vive en la portada. Todo sale de PROMO_SEMANA.
+  $('promoNombre').textContent = PROMO_SEMANA.nombre.toUpperCase();
+  $('promoFechas').textContent = 'Promo de la semana · válida del ' + diaMes(PROMO_SEMANA.desde) + ' al ' + diaMes(PROMO_SEMANA.hasta);
+  $('promoFoto').src = PROMO_SEMANA.foto;
+  $('promoFoto').alt = 'Hamburguesa ' + PROMO_SEMANA.nombre;
+  $('promoPrecio').textContent = fmt(PROMO_SEMANA.precio);
+  items[PROMO] = { nombre: 'Promo semanal 2x1 ' + PROMO_SEMANA.nombre, precio: PROMO_SEMANA.precio, disp: true, dos: true, botones: [], precios: [$('promoPrecio')] };
 
   document.querySelectorAll('.add[data-key]').forEach(function (b) {
     var k = b.getAttribute('data-key');
@@ -668,11 +701,11 @@ body.conbarra{padding-bottom:88px}
     $('barraT').textContent = fmt(s.t - desc);
     $('subtotal').textContent = fmt(s.t);
     $('filaDesc').style.display = desc > 0 ? '' : 'none';
-    $('descTxt').textContent = 'Descuento inauguración web ' + DESC.pct + '%';
+    $('descTxt').textContent = DESC.nombre + ' ' + DESC.pct + '%';
     $('descMonto').textContent = '-' + fmt(desc);
     var cartel = $('cartelDesc');
     cartel.hidden = !descuentoActivo();
-    cartel.textContent = '🎉 ¡Inauguramos nuestra página web! ' + DESC.pct + '% OFF en todo tu pedido, ' + DESC.texto + '.';
+    cartel.textContent = DESC.cartel + ' ' + DESC.pct + '% OFF en todo tu pedido, del ' + conDia(DESC.desde) + ' al ' + conDia(DESC.hasta) + '.';
     $('filaEnvio').style.display = delivery ? '' : 'none';
     $('envioMonto').textContent = fmt(ENVIO);
     $('total').textContent = fmt(total);
@@ -805,7 +838,7 @@ body.conbarra{padding-bottom:88px}
     l.push('');
     var desc = montoDesc(s.t);
     if (delivery || desc > 0) l.push('Subtotal: ' + fmt(s.t));
-    if (desc > 0) l.push('Descuento inauguración web ' + DESC.pct + '%: -' + fmt(desc));
+    if (desc > 0) l.push(DESC.nombre + ' ' + DESC.pct + '%: -' + fmt(desc));
     if (delivery) l.push('Envío: ' + fmt(ENVIO));
     l.push('Total: ' + fmt(s.t - desc + (delivery ? ENVIO : 0)));
     l.push('Nombre: ' + nombre);
