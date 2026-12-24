@@ -2,7 +2,7 @@
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Marock, el juego</title>
 <meta name="claude:search" content="Juego de cocina para el navegador sobre una hamburguesería llamada Marock, en modo historia. El jugador agarra ingredientes, cocina en la plancha, arma tres hamburguesas y las entrega en la barra antes de que el cliente se canse; con la plata mejora el local. Los clientes tienen personalidades distintas: social, impaciente, indiferente y estructurado; si se van varios, aparece un jefe enojado. También hay papas, gaseosas, un ayudante que limpia, otro que cocina y un repartidor de delivery. Al ganar en San Luis se abre un mapa de Argentina con sucursales en seis lugares más, cada uno con su hamburguesa; el último es un local elegante frente al Obelisco. Hay días con lluvia, partido o corte de luz, y un desafío de 3 minutos por puntos con código de premio. Vista desde arriba, en negro, rojo y blanco, parecido a PlateUp u Overcooked.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QUkiweLtbEgRxbWljQXXQQFCTzmhQCw+IhLkAnnqN8M='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9SCqjMfFD6F0xNV8nMpdXZTN9sszCQdSvd3+g8qtmvc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="De un puestito en San Luis a frente al Obelisco. Del 28 al 30 de diciembre, jugá el desafío de 3 minutos y ganá un 10% de descuento en un 2x1 de hamburguesas.">
 <link rel="canonical" href="https://marock.com.ar/juego/">
@@ -162,9 +162,11 @@ const TIPOS={
  estructurado:{n:'Estructurado',v:1,ropa:'#cfe0ee',d:'Si el lugar de al lado está sucio no dice nada, pero se pone nervioso. Con otro cliente al lado empeora, y le contagia la presión.'}};
 const TCAP=[['social','impaciente'],['social','impaciente','indiferente','estructurado']],tipos=()=>PV().tipos||TCAP[Math.min(1,S.cap)];
 const CHARLA=['¡Qué rico olor!','Tranqui, eh','¡Temazo!','Vengo siempre'],APURO=['¿Falta mucho?','¡Dale, dale!','Estoy apurado'];
-// dificultad: pac = paciencia, cli = cantidad de clientes, gas = gastos, quema = segundos extra antes de quemarse, tope = perdidos permitidos en la gran noche
-const DIFS=[{n:'Tranqui',pac:1.7,cli:.75,gas:.7,fama:1.3,quema:8,tope:5,jefe:1},{n:'Normal',pac:1.25,cli:.9,gas:.85,fama:1.1,quema:3,tope:4,jefe:0},{n:'Picante',pac:1,cli:1,gas:1,fama:1,quema:0,tope:3,jefe:0,prisa:1}];
-let DIF=0;try{const d=localStorage.getItem('marock-dif');if(d in DIFS)DIF=+d}catch{}
+// dificultad: pac = paciencia, cli = cantidad de clientes, gas = gastos, quema = segundos extra antes de quemarse, tope = perdidos permitidos en la gran noche, av = avisa qué falta o sobra
+// el orden de la lista no se cambia: la posición es lo que queda guardado en el celu de cada jugador. En pantalla se muestran como dice DORD
+const DIFS=[{n:'Tranqui',pac:1.7,cli:.75,gas:.7,fama:1.3,quema:8,tope:5,jefe:1,av:1},{n:'Normal',pac:1.25,cli:.9,gas:.85,fama:1.1,quema:3,tope:4,jefe:0},{n:'Picante',pac:1,cli:1,gas:1,fama:1,quema:0,tope:3,jefe:0,prisa:1},{n:'Re tranqui',pac:2.4,cli:.6,gas:.55,fama:1.5,quema:16,tope:7,jefe:2,av:1}],DORD=[3,0,1,2];
+// el que entra por primera vez arranca en Re tranqui; el que ya tenía partida sin elegir nivel sigue en Tranqui
+let DIF=3;try{const d=localStorage.getItem('marock-dif');if(/^[0-3]$/.test(d))DIF=+d;else{if(localStorage.getItem('marock-juego-1'))DIF=0;localStorage.setItem('marock-dif',DIF)}}catch{}
 /* ============ DESAFÍO DE 3 MINUTOS ============ */
 const PREMIO='10% de descuento en un 2x1 de hamburguesas';
 /* el descuento se juega sólo en estos días (hora de Argentina). Para otra promo, cambiar acá y en el panel de canje */
@@ -396,13 +398,30 @@ const SN={
   plata:()=>{golpe(.05,.12,'highpass',4000);bip(1568,.12,'triangle',.08);setTimeout(()=>{bip(2093,.5,'triangle',.08);bip(3136,.4,'sine',.035)},80)},
   chsss:()=>{golpe(.7,.16,'highpass',3800);golpe(.09,.14,'lowpass',500)},
   nuevo:()=>{bip(1046,.4,'sine',.06);setTimeout(()=>bip(784,.5,'sine',.06),130)}};
-function di(t){if(mudo)return;msg=t;msgT=2.6}
+function di(t,s=2.6){if(mudo)return;msg=t;msgT=s}
 function flota(t,px,py,col='#fff'){fx.push({t,x:px,y:py,v:1.3,col})}
 
 /* ============ REGLAS ============ */
 const tc=k=>COCCION[k]*[1,.82,.66][S.up.fuego];
 const margen=k=>(tc(k)+4+dif().quema)*(k==='provoleta'?.45:1);
 const punto=g=>{const c=tc(g.k);return g.t<c?0:g.t<c+margen(g.k)?1:2};
+/* avisos de Re tranqui y Tranqui: qué le falta o le sobra a una hamburguesa */
+const ART={carne:'las 2 carnes',cheddar:'el cheddar',bbq:'la barbacoa',panceta:'la panceta',huevo:'el huevo',chivito:'el chivito',chimi:'el chimichurri',cebolla:'la cebolla',salame:'el salame',provo:'el provolone',cabra:'el queso de cabra',criolla:'la salsa criolla',ciervo:'el ciervo ahumado',hongos:'los hongos',provoleta:'la provoleta',cebdor:'la cebolla',muzza:'la muzzarella'};
+const quita=(a,b)=>{const r=[...a];for(const k of b){const i=r.indexOf(k);if(i>=0)r.splice(i,1)}return r};
+function queLePasa(b,pide){
+  const [k,f,m]=pide.filter(k=>RECETAS[k]).map(k=>[k,quita(RECETAS[k].i,b),quita(b,RECETAS[k].i)]).sort((a,b)=>a[1].length+a[2].length-b[1].length-b[2].length)[0],R=RECETAS[k],otra=clave({k:'burger',i:b});
+  if(otra)return'Pedí '+R.n+' y esta es '+RECETAS[otra].n;
+  if(f.length+m.length>4)return'Pedí '+R.n+' y esta es otra cosa. Mirá la comanda';
+  const c=(a,v,mas)=>{const u=[...new Set(a)];if(!u.length)return'';const t=u.map(k=>{const n=a.filter(q=>q===k).length;return k==='carne'?mas?2*n+' carnes':ART[k]:k==='cheddar'&&(n>1||R.i.filter(q=>q===k).length>1)?n+' cheddar':n>1?n+' de '+ING[k].toLowerCase():ART[k]});
+    return v+(a.length>1||u[0]==='carne'||u[0]==='hongos'?'n ':' ')+(t.length>1?t.slice(0,-1).join(', ')+' y '+t.at(-1):t[0])};
+  return'Pedí '+R.n+': '+[c(f,'le falta'),c(m,'le sobra',1)].filter(Boolean).join(', y ');
+}
+let avi=null;   // último aviso de "ya está completa": al insistir, deja sumar igual
+function frena(b,k){
+  const c=!mudo&&dif().av&&clave({k:'burger',i:b});if(!c)return false;
+  const q=avi&&avi.b===b&&avi.k===k&&reloj-avi.t<6?reloj-avi.t:-1;if(q>=.7){avi=null;return false}
+  if(q<0)avi={b,k,t:reloj};di('Ya está completa. Para sumarle, tocá otra vez',4.5);SN.mal();return true;
+}
 function usar(p){
   const h=P.hand;
   if(D.sinluz>0&&!h&&(p.k==='gaseosa'||p.t==='freidora'&&!freid[p.i])){di('Sin luz no anda. Esperá que vuelva');SN.mal();return}
@@ -427,6 +446,7 @@ function usar(p){
     else if(h.c===2){di('Se quemó: va al tacho');SN.mal()}
     else if(h.k==='pan'?b.length:!b.length){di(b.length?'Ya tiene pan':'Primero poné el pan');SN.mal()}
     else if(b.length>=6){di('No entra nada más');SN.mal()}
+    else if(frena(b,h.k));
     else{b.push(h.k);P.hand=null;SN.deja()}
   }else if(p.t==='freidora'){
     const f=freid[p.i];
@@ -438,7 +458,7 @@ function usar(p){
     if(!V||V.st==='sale'){di('No hay ningún pedido de delivery ahora');SN.mal();return}
     if(h.c===2){di('Eso está quemado: va al tacho');SN.mal();return}
     const i=V.falta.indexOf(clave(h));
-    if(i<0){di(h.k==='burger'||EXTRAS[h.k]?'Ese delivery no lleva eso':'Primero armala en la tabla');SN.mal();return}
+    if(i<0){if(dif().av&&h.k==='burger'&&V.falta.some(k=>RECETAS[k]))di('Delivery: "'+queLePasa(h.i,V.falta)+'"',4.5);else di(h.k==='burger'||EXTRAS[h.k]?'Ese delivery no lleva eso':'Primero armala en la tabla');SN.mal();return}
     V.falta.splice(i,1);V.mesa.push(h);P.hand=null;SN.deja();tk=true;
     di(V.falta.length?'Al delivery le falta: '+V.falta.map(nom).join(', '):'¡Pedido completo! Ya pasa el repartidor');
   }else if(p.t==='barra'){
@@ -452,8 +472,8 @@ function usar(p){
     if(i<0){
       if(h.k!=='burger'){di('No te pidió '+nom(h.k).toLowerCase());SN.mal();return}
       if(!g.falta.some(k=>RECETAS[k])){di('Ya tiene su hamburguesa');SN.mal();return}
-      if(g.tipo==='indiferente'){resena(g,1,'Pedí una '+R.n+' y me trajeron cualquier cosa. No vuelvo.');seVa(g,9,'Mala reseña');di('Pedido equivocado: el indiferente se fue y dejó una mala reseña');return}
-      cortaRacha();g.p-=.12;di('"Esto no es lo que pedí": quería '+R.n);SN.mal();return;
+      if(g.tipo==='indiferente'){resena(g,1,'Pedí una '+R.n+' y me trajeron cualquier cosa. No vuelvo.');seVa(g,9,'Mala reseña');if(dif().av)di('"'+queLePasa(h.i,g.falta)+'". El indiferente se fue y dejó una mala reseña',4.5);else di('Pedido equivocado: el indiferente se fue y dejó una mala reseña');return}
+      cortaRacha();g.p-=.12;if(dif().av)di('"'+queLePasa(h.i,g.falta)+'"',4.5);else di('"Esto no es lo que pedí": quería '+R.n);SN.mal();return;
     }
     g.falta.splice(i,1);g.mesa.push(h);P.hand=null;
     if(g.falta.length){g.p=Math.min(1,g.p+.12);SN.deja();tk=true;di('Le falta: '+g.falta.map(nom).join(', '));return}
@@ -1014,11 +1034,11 @@ function tickets(){
   const dv=V&&V.st!=='sale'?`<div class="dl"><strong>Delivery, a la mesa</strong>${V.items.filter(k=>RECETAS[k]).map(k=>`<span>${fa(V,k)}: ${pocos(k)}</span>`).join('')}${V.items.some(k=>EXTRAS[k])?'<b>+ '+V.items.filter(k=>EXTRAS[k]).map(k=>fa(V,k)).join(' + ')+'</b>':''}<u><i id="vb"></i></u></div>`:'';
   $('tk').innerHTML=dv+a.map(([g,i])=>`<div${bur(g).length>1?' class="dos"':''}><strong>${bur(g).length>1?'Pide dos':RECETAS[g.r].n}</strong><em>${TIPOS[g.tipo].n}${g.vip?', x2 fama':''}</em>${bur(g).length>1?bur(g).map((k,i)=>`<span>${g.falta.filter(z=>z===k).length>bur(g).slice(0,i).filter(z=>z===k).length?nom(k):'<s>'+nom(k)+'</s>'}: ${pocos(k)}</span>`).join(''):lista(RECETAS[g.r].i)}${exs(g).length?'<b>+ '+exs(g).map(k=>fa(g,k)).join(' + ')+'</b>':''}<u><i data-i="${i}"></i></u></div>`).join('')||'<p>Sin pedidos por ahora</p>';
 }
-const DTXT=['Los clientes esperan mucho más y viene menos gente. Ideal para aprender.','Un poco más de aire que en Picante.','Más gente, menos paciencia y fila desde el primer día.'];
-const selDif=()=>`<div class="df" role="group" aria-label="Dificultad"><b>Dificultad</b>${DIFS.map((d,i)=>`<button data-dif="${i}" aria-pressed="${i===DIF}">${d.n}</button>`).join('')}<small id="dt">${DTXT[DIF]}</small></div>`;
+const DTXT=['Los clientes esperan mucho más y viene menos gente. Ideal para aprender.','Un poco más de aire que en Picante.','Más gente, menos paciencia y fila desde el primer día.','Para el que no juega nunca: tienen muchísima paciencia, viene poca gente, cuesta que algo se queme y te avisan qué le falta o le sobra a cada hamburguesa.'];
+const selDif=()=>`<div class="df" role="group" aria-label="Dificultad"><b>Dificultad</b>${DORD.map(i=>`<button data-dif="${i}" aria-pressed="${i===DIF}">${DIFS[i].n}</button>`).join('')}<small id="dt">${DTXT[DIF]}</small></div>`;
 $('od').addEventListener('click',e=>{const b=e.target.closest('[data-dif]');if(!b)return;DIF=+b.dataset.dif;try{localStorage.setItem('marock-dif',DIF)}catch{}
   if(modo==='tienda'){tienda();return}
-  $('od').querySelectorAll('[data-dif]').forEach((q,i)=>q.setAttribute('aria-pressed',i===DIF));$('dt').textContent=DTXT[DIF]});
+  $('od').querySelectorAll('[data-dif]').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.dif===DIF));$('dt').textContent=DTXT[DIF]});
 function mostrar(h){$('od').innerHTML='<button id="cx" aria-label="Cerrar y ver la página"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>'+h;$('cx').onclick=ocultar;$('vo').hidden=true;$('ov').hidden=false;$('ov').scrollTop=0;const c=$('od').querySelector('.big');if(c){c.width=1280;c.height=500;const k=c.getContext('2d');k.scale(2,2);k.fillStyle='#030305';k.fillRect(0,0,640,250);if(LOGO.naturalWidth)k.drawImage(LOGO,190,4,260,220);rr(k,0,228,640,22,0,'#c82f36');el(k,95,231,62,5,'#7d151b');el(k,545,231,62,5,'#7d151b');burger(k,RECETAS.barbacoa.i,95,231,2.5);burger(k,RECETAS.americana.i,545,231,2.5)}$('od').querySelector('.ac .go')?.focus({preventScroll:true})}
 /* pantalla completa. Android: directo, en la posición en que esté el celu. iPhone no lo permite desde la página: se explica cómo ponerlo en el inicio */
 const RZ=document.documentElement,sola=()=>navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,enFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
