@@ -2,7 +2,7 @@
 <html lang="es-AR"><head><meta charset="utf-8">
 <title>Marock, el juego</title>
 <meta name="claude:search" content="Juego de cocina para el navegador sobre una hamburguesería llamada Marock, en modo historia. El jugador agarra ingredientes, cocina en la plancha, arma tres hamburguesas y las entrega en la barra antes de que el cliente se canse; con la plata mejora el local. Los clientes tienen personalidades distintas: social, impaciente, indiferente y estructurado; si se van varios, aparece un jefe enojado. También hay papas, gaseosas, un ayudante que limpia, otro que cocina y un repartidor de delivery. Al ganar en San Luis se abre un mapa de Argentina con sucursales en seis lugares más, cada uno con su hamburguesa; el último es un local elegante frente al Obelisco. Hay días con lluvia, partido o corte de luz, y un desafío de 3 minutos por puntos con código de premio. Vista desde arriba, en negro, rojo y blanco, parecido a PlateUp u Overcooked.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9SCqjMfFD6F0xNV8nMpdXZTN9sszCQdSvd3+g8qtmvc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-i0/ZK9GtIsgirbI6zkTBqIwIY+MtlE7gXvOVewLoV8g='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="De un puestito en San Luis a frente al Obelisco. Del 28 al 30 de diciembre, jugá el desafío de 3 minutos y ganá un 10% de descuento en un 2x1 de hamburguesas.">
 <link rel="canonical" href="https://marock.com.ar/juego/">
@@ -196,7 +196,9 @@ const limites=s=>{
   const abierta=p=>ORDEN.includes(p)&&ORDEN.indexOf(p)<=g.length,prov=abierta(s.prov)?s.prov:'sl';
   return{...limLocal(s,prov),prov,ganadas:g,loc:Object.fromEntries(Object.entries(s.loc||{}).filter(([k])=>abierta(k)).map(([k,l])=>[k,limLocal(l,k)])),prueba:false,desafio:false,ev:Object.hasOwn(EVENTOS,s.ev)?s.ev:null};
 };
-const migra3=s=>limites({...nuevo(),ganadas:s.gano?['sl']:[],...s,up:{...nuevo().up,...s.up}});
+/* el delivery de regalo de la última noche en CABA dura sólo esa noche, también si se sale en la mitad */
+const finGratis=s=>{if(s.gratis){s.up.delivery=0;delete s.gratis}return s};
+const migra3=s=>limites(finGratis({...nuevo(),ganadas:s.gano?['sl']:[],...s,up:{...nuevo().up,...s.up}}));
 
 /* ============ EVENTOS DEL DÍA ============
    cli: clientes, pac: paciencia, tip: propina, dl: deliveries extra, gas: chance de pedir gaseosa,
@@ -613,7 +615,7 @@ function pierde(f,t,px,py){cortaRacha();D.reg.push([D.t,-50]);D.pts=Math.max(0,D
 function seVa(g,f,t){if(g.s!=null)slots[g.s].g=null;g.st='out';g.bronca=true;pierde(f*(g.vip?2:1),t,g.x,g.y-70)}
 const vecinos=i=>slots.filter((s,j)=>Math.abs(LA.sl[i]-LA.sl[j])===2);
 function abrir(){
-  if(S.prov==='sl'&&S.cap===1&&S.fama>=40)S.amer=1;if(EV()?.final)S.up.delivery=1;
+  if(S.prov==='sl'&&S.cap===1&&S.fama>=40)S.amer=1;if(EV()?.final&&!S.up.delivery){S.up.delivery=1;S.gratis=1}
   grill=Array(2+S.up.plancha).fill(null);board=Array.from({length:2+S.up.tabla},()=>[]);slots=Array.from({length:3+S.up.barra},()=>({g:null,sucio:false}));gente=[];J=null;V=null;freid=Array(S.up.freidora).fill(null);A=S.up.ayudante?{x:(L.a[0]+.5)*T,y:(L.a[1]+.5)*T,fx:0,fy:1,paso:0,path:[],meta:null,lim:0}:null;K=S.up.cocinero?{x:(L.k[0]+.5)*T,y:(L.k[1]+.5)*T,fx:0,fy:1,paso:0,path:[],meta:null,hand:null,esp:0,re:0}:null;fx.length=0;
   const fin=S.cap===3&&!S.gano;let n=Math.round(Math.max(4,(3+S.fama*.14)*(fin?1.25:1)*dif().cli*cliP(PV())*(EV()?.cli||1)));
   const pr=dif().prisa&&S.cap<2&&!S.desafio;if(pr)n+=2;
@@ -1052,7 +1054,7 @@ async function completa(){
 function comoFs(){
   const j=modo==='juego';if(j)pausa();const v=$('od').innerHTML?modo:null;
   mostrar(`<div class="t"><h2>Pantalla completa</h2></div><div class="b">${/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'<p>El iPhone no deja que una página ocupe toda la pantalla, pero se puede así:</p><p><b>1.</b> Abrí el juego en Safari y tocá el botón Compartir.</p><p><b>2.</b> Elegí "Agregar a inicio".</p><p><b>3.</b> Abrilo desde el ícono nuevo.</p>':'<p>Este navegador no lo permite. Si entraste desde Instagram u otra app, abrí el menú de los tres puntitos y elegí "Abrir en Chrome".</p>'}<div class="ac"><button class="go" id="o1">${j||v==='pausa'?'Seguir jugando':'Volver'}</button></div></div>`);
-  clic('o1',modo==='pausa'?pausa:location.hash==='#desafio'?introDesafio:inicio);
+  const w=modo!=='pausa'&&ganoGuardado();clic('o1',modo==='pausa'?pausa:w?()=>pideNombre(w):location.hash==='#desafio'?introDesafio:inicio);
 }
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,marcaFs);
 const cerrar=()=>{$('ov').hidden=true;$('vo').hidden=true};
@@ -1066,10 +1068,10 @@ function leer(){try{let s=JSON.parse(localStorage.getItem(LL));if(s?.d){if(verif
 function probar(p){S={...nuevo(),prov:p,ev:(p==='ca'?'hamburguesa':PROPIO[p]||az(COMUNES)),dia:5,fama:58,cap:3,gano:true,caja:80000,prueba:true,up:{...nuevo().up,plancha:1,tabla:1,barra:1,bebidas:1,freidora:1,delivery:1,ayudante:1,cocinero:1}};abrir()}
 const LC='marock-codigo';
 function introDesafio(){
-  modo='menu';const c=codigoVigente();
+  modo='menu';const c=codigoVigente(),w=ganoGuardado();
   const q=promo(),pt=META.toLocaleString('es-AR');
-  mostrar(`<canvas class="big"></canvas><div class="t"><h2>Desafío de 3 minutos</h2><p>${q===1?`Sumá ${pt} puntos y ganá un ${PREMIO} en Marock.`:q?`Sumá ${pt} puntos y superá tu récord.`:'Practicá ahora y el lunes jugás por el premio.'}</p></div><div class="b">${q<2?cuentaR(introDesafio):`<div class="st"><h3>El premio ya terminó</h3><p>Se jugó ${PROMOT}.</p></div>`}<p>Entregá hamburguesas lo más rápido que puedas. Con 3 pedidos seguidos los puntos valen x1,5; con 6, x2; con 10, x3. Si se te va un cliente, perdés 50 puntos y la racha.</p><p>Tocá cada puesto y seguí la flecha.</p>${q===1?`<p>${LETRA} El código vale ${DIAS} días.</p>`:''}<div class="ac"><button class="go" id="o1">${q===1?'¡A cocinar!':q?'Jugar':'Practicar'}</button><button class="fs nofs">Pantalla completa</button>${c?'<button id="o4">Ver mi código</button>':''}<button id="o2">Ir al inicio</button></div></div>`);
-  clic('o1',desafio);clic('o2',inicio);clic('o4',()=>verCodigo(c));
+  mostrar(`<canvas class="big"></canvas><div class="t"><h2>Desafío de 3 minutos</h2><p>${q===1?`Sumá ${pt} puntos y ganá un ${PREMIO} en Marock.`:q?`Sumá ${pt} puntos y superá tu récord.`:'Practicá ahora y el lunes jugás por el premio.'}</p></div><div class="b">${q<2?cuentaR(introDesafio):`<div class="st"><h3>El premio ya terminó</h3><p>Se jugó ${PROMOT}.</p></div>`}<p>Entregá hamburguesas lo más rápido que puedas. Con 3 pedidos seguidos los puntos valen x1,5; con 6, x2; con 10, x3. Si se te va un cliente, perdés 50 puntos y la racha.</p><p>Tocá cada puesto y seguí la flecha.</p>${q===1?`<p>${LETRA} El código vale ${DIAS} días.</p>`:''}<div class="ac">${w?'<button class="go" id="o8">Crear mi código</button>':''}<button class="go" id="o1">${q===1?'¡A cocinar!':q?'Jugar':'Practicar'}</button><button class="fs nofs">Pantalla completa</button>${c?'<button id="o4">Ver mi código</button>':''}<button id="o2">Ir al inicio</button></div></div>`);
+  clic('o1',desafio);clic('o2',inicio);clic('o4',()=>verCodigo(c));clic('o8',()=>pideNombre(w));
 }
 function desafio(){ponHora();S={...nuevo(),dia:5,cap:1,amer:1,fama:50,caja:0,prueba:true,desafio:true,up:{...nuevo().up,plancha:1,tabla:1,barra:1,ayudante:1,zapas:1}};abrir();D.premio=promo()===1;di(D.premio?'¡3 minutos por el premio! Seguí la flecha':'¡3 minutos! Seguí la flecha')}
 function legal(){
@@ -1082,15 +1084,23 @@ function finDesafio(){
   if(!g||c){
     mostrar(`<div class="t"><h2>${g?'¡Lo lograste de nuevo!':lle?'¡Llegaste!':'¡Se acabó el tiempo!'}</h2><p>${g?'Ya tenés un código vigente.':lle?(promo()?'La promo ya terminó, pero el récord es tuyo.':'Con esto ganabas el premio. Volvé a jugarlo '+PROMOT+'.'):lg?'Te faltaron '+(META-D.pts)+' puntos.':'No pudimos validar esta partida.'}</p></div><div class="b">${dl}${lle?'':'<p>Un consejo: poné carne en la plancha antes de que la pidan, y cuidá la racha.</p>'}<div class="ac"><button class="go" id="o1">Jugar otra vez</button>${c?'<button id="o4">Ver mi código</button>':''}<button id="o2">Ir al inicio</button></div></div>`);
     clic('o1',desafio);clic('o2',salirDes);clic('o4',()=>verCodigo(c));return}
-  const pts=D.pts;
-  mostrar(`<canvas class="big"></canvas><div class="t"><h2>¡Ganaste!</h2><p>${pts} puntos. Tenés un ${PREMIO}.</p></div><div class="b"><form id="fd"><label for="nom">Tu nombre</label><input id="nom" maxlength="30" autocomplete="given-name" required><div class="ac"><button class="go">Crear mi código</button></div></form></div>`);
-  $('fd').onsubmit=e=>{e.preventDefault();const n=$('nom').value.trim();if(!limpia(n)){$('nom').focus();return}const c=creaCodigo(n,pts);try{localStorage.setItem(LC,JSON.stringify(c))}catch{}verCodigo(c)};
+  const w={pts:D.pts,t:hora()};try{localStorage.setItem(LG,JSON.stringify({...w,f:verif('gano'+w.pts+'|'+w.t)}))}catch{}
+  pideNombre(w);
+}
+/* el triunfo queda guardado apenas termina la partida: si se cierra la página antes de poner el nombre, no se pierde. Se borra al crear el código */
+const LG='marock-gano';
+function ganoGuardado(){try{const w=JSON.parse(localStorage.getItem(LG));return w&&Number.isInteger(w.pts)&&w.pts>=META&&w.pts<=9999&&Number.isFinite(w.t)&&w.t>=PROMO[0]&&w.t<PROMO[1]+36e5&&w.f===verif('gano'+w.pts+'|'+w.t)&&venceCod(w.t)>hora()&&!codigoVigente()?{pts:w.pts,t:w.t}:null}catch{return null}}
+function pideNombre(w){
+  mostrar(`<canvas class="big"></canvas><div class="t"><h2>¡Ganaste!</h2><p>${w.pts} puntos. Tenés un ${PREMIO}.</p></div><div class="b"><form id="fd"><label for="nom">Tu nombre</label><input id="nom" maxlength="30" autocomplete="given-name" aria-describedby="ne" required><p id="ne" role="alert" style="margin:0 0 12px;font-weight:700;color:#b3232a" hidden></p><div class="ac"><button class="go">Crear mi código</button><button type="button" id="o2">Más tarde</button></div></form></div>`);
+  $('fd').onsubmit=e=>{e.preventDefault();const n=$('nom').value.trim(),emo=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(n);if(emo||!limpia(n)){$('ne').textContent=emo?'No se permiten emojis en el nombre. Escribilo sólo con letras.':'Escribí tu nombre con letras.';$('ne').hidden=false;$('nom').focus();return}const c=creaCodigo(n,w.pts,w.t);try{localStorage.setItem(LC,JSON.stringify(c));localStorage.removeItem(LG)}catch{}verCodigo(c)};
+  $('nom').oninput=()=>$('ne').hidden=true;clic('o2',salirDes);
 }
 const salirDes=()=>{S=leer()||nuevo();document.body.classList.remove('des');inicio()};
 /* el código lleva nombre, día, dos letras al azar y una verificación. El panel de canje usa la misma cuenta */
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',limpia=n=>n.normalize('NFD').replace(/[^a-zA-Z]/g,'').toUpperCase().slice(0,10);
 function verif(t){let h=2166136261;for(const q of t+'|asado-con-fernet'){h^=q.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,1540483477);h^=h>>>15;h>>>=0;let r='';for(let i=0;i<4;i++){r+=ABC[h%32];h=Math.floor(h/32)}return r}
-function creaCodigo(n,pts){const d=new Date(Math.min(hora(),PROMO[1]-1)-3*36e5),dd=q=>String(q).padStart(2,'0'),b=limpia(n)+'-'+dd(d.getUTCDate())+dd(d.getUTCMonth()+1)+dd(d.getUTCFullYear()%100)+'-'+ABC[Math.random()*32|0]+ABC[Math.random()*32|0];return{n,pts,cod:b+verif(b),vence:Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+DIAS+1,3)-1000}}
+const diaCod=t=>new Date(Math.min(t,PROMO[1]-1)-3*36e5),venceCod=t=>{const d=diaCod(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+DIAS+1,3)-1000};
+function creaCodigo(n,pts,t=hora()){const d=diaCod(t),dd=q=>String(q).padStart(2,'0'),b=limpia(n)+'-'+dd(d.getUTCDate())+dd(d.getUTCMonth()+1)+dd(d.getUTCFullYear()%100)+'-'+ABC[Math.random()*32|0]+ABC[Math.random()*32|0];return{n,pts,cod:b+verif(b),vence:venceCod(t)}}
 function codigoVigente(){try{const c=JSON.parse(localStorage.getItem(LC));const m=/^([A-Z]{1,10}-(\d\d)(\d\d)(\d\d)-[A-Z2-9]{2})([A-Z2-9]{4})$/.exec(c?.cod),t=m&&Date.UTC(2000+ +m[4],m[3]-1,+m[2],3);return m&&verif(m[1])===m[5]&&t>=PROMO[0]&&t<PROMO[1]&&c.vence>hora()&&c.vence<hora()+(DIAS+1)*864e5?{cod:c.cod,vence:c.vence,pts:Math.floor(entre(c.pts,META,9999)),n:String(c.n).slice(0,30)}:null}catch{return null}}
 function verCodigo(c){
   const v=new Date(c.vence).toLocaleDateString('es-AR',{day:'numeric',month:'numeric',timeZone:'America/Argentina/Buenos_Aires'}),m=`¡Hola Marock! Soy ${c.n} y gané el desafío del juego con ${c.pts} puntos. Quiero usar mi ${PREMIO}. Mi código es ${c.cod}`;
@@ -1098,15 +1108,19 @@ function verCodigo(c){
   clic('o2',salirDes);clic('o4',()=>navigator.clipboard.writeText(c.cod).then(()=>$('o4').textContent='Copiado',()=>$('o4').textContent='No se pudo copiar'));
 }
 function inicio(){
-  modo='menu';const s=leer();
-  mostrar(`<canvas class="big"></canvas><div class="t"><h2>Marock, el juego</h2><p>De un puestito en San Luis capital a la hamburguesería de la que habla toda la ciudad.</p></div><div class="b">${cuentaR(inicio)}<p>Cociná, armá y entregá antes de que el cliente se canse. Atender bien te da fama, y la fama trae más gente.</p><p class="gi"><b>En el celu, tocá Pantalla completa para ver la cocina más grande.</b></p>${selDif()}<div class="ac">${s?`<button class="go" id="o1">Seguir en ${PROVS[s.prov].n}, día ${s.dia}</button><button id="o2">Empezar de cero</button>`:'<button class="go" id="o2">Empezar la historia</button>'}<button id="o3">Probar todo ya</button><button id="o6">Desafío de 3 minutos</button><button class="fs nofs">Pantalla completa</button><button id="o5">Ver recetas y personajes</button></div></div>`);
-  clic('o1',()=>{S=s;tienda()});clic('o2',()=>{S=nuevo();ayuda=true;ba();cap()});
+  modo='menu';const s=leer(),w=ganoGuardado();
+  mostrar(`<canvas class="big"></canvas><div class="t"><h2>Marock, el juego</h2><p>De un puestito en San Luis capital a la hamburguesería de la que habla toda la ciudad.</p></div><div class="b">${w?'<div class="st"><h3>Tenés un premio sin reclamar</h3><p>Poné tu nombre y te damos el código.</p><div class="ac" style="margin-top:12px"><button class="go" id="o8">Crear mi código</button></div></div>':''}${cuentaR(inicio)}<p>Cociná, armá y entregá antes de que el cliente se canse. Atender bien te da fama, y la fama trae más gente.</p><p class="gi"><b>En el celu, tocá Pantalla completa para ver la cocina más grande.</b></p>${selDif()}<div class="ac">${s?`<button class="go" id="o1">Seguir en ${PROVS[s.prov].n}, día ${s.dia}</button><button id="o2">Empezar de cero</button>`:'<button class="go" id="o2">Empezar la historia</button>'}<button id="o3">Probar todo ya</button><button id="o6">Desafío de 3 minutos</button><button class="fs nofs">Pantalla completa</button><button id="o5">Ver recetas y personajes</button></div></div>`);
+  clic('o1',()=>{S=s;tienda()});const cero=()=>{S=nuevo();ayuda=true;ba();cap()};clic('o2',s?()=>confirmaCero(s,cero):cero);clic('o8',()=>pideNombre(w));
   clic('o3',()=>probar('sl'));clic('o6',introDesafio);if($('o7'))clic('o7',introDesafio);clic('o5',()=>{ocultar();$('re').scrollIntoView({behavior:calmo?'auto':'smooth'})});
+}
+function confirmaCero(s,cero){
+  mostrar(`<div class="t"><h2>¿Empezar de cero?</h2></div><div class="b"><p>Vas a perder tu partida de <b>${PROVS[s.prov].n}, día ${s.dia}</b>, con todo lo que ganaste. No se puede recuperar.</p><div class="ac"><button class="go" id="o1">No, volver</button><button id="o2">Sí, empezar de cero</button></div></div>`);
+  clic('o1',inicio);clic('o2',cero);
 }
 function cap(){hud();const c=cp(),sl=S.prov==='sl',pri=S.cap===0&&S.dia===1,E=RECETAS[PV().esp],est=c.menu.includes(PV().esp)&&!cp(S.cap-1)?.menu.includes(PV().esp);mostrar(`<canvas class="big"></canvas><div class="t"><h2>${c.n}</h2><p>${PV().n}. Capítulo ${listaCaps().indexOf(S.cap)+1} de ${listaCaps().length}</p></div><div class="b"><p>${c.h.replace('TOPE',dif().tope)}</p><p>Menú: <b>${c.menu.map(r=>RECETAS[r].n).join(', ')}</b>. Gastos por día: <b>${plata(gasto())}</b>.</p>${est||(!sl&&S.cap===1)?`<div class="st"><h3>Nueva: ${E.n}</h3><p>${E.t}. Se vende a ${plata(precio(PV().esp))}.</p>${sl?'':'<p>'+PV().rasgo+'</p>'}</div>`:''}${sl&&S.cap<2?`<div class="st"><h3>Clientes nuevos</h3>${(S.cap?['indiferente','estructurado']:['social','impaciente']).map(t=>`<p><b>${TIPOS[t].n}.</b> ${TIPOS[t].d}</p>`).join('')}${S.cap?'<p><b>Gorra dorada.</b> Cualquiera puede traerla: suma o resta el doble de fama.</p>':''}</div>`:''}<div class="ac"><button class="go" id="o1">${pri?'Abrir el puesto':'Seguir'}</button></div></div>`);clic('o1',pri?abrir:tienda)}
 let antes=null;
 function finDia(){
-  modo='fin';const c=cp(),gs=gasto(),re=RENTA*S.ganadas.filter(p=>p!==S.prov).length,neto=D.venta+D.prop+re-gs;S.caja+=re-gs;hud();$('hi').textContent='';
+  modo='fin';finGratis(S);const c=cp(),gs=gasto(),re=RENTA*S.ganadas.filter(p=>p!==S.prov).length,neto=D.venta+D.prop+re-gs;S.caja+=re-gs;hud();$('hi').textContent='';
   const dl=`<dl><dt>Clientes atendidos</dt><dd>${D.ok} de ${D.n+D.dl}</dd>${D.dl?`<dt>Deliveries entregados</dt><dd>${D.dok} de ${D.dl}</dd>`:''}${D.jefe?`<dt>Retos del jefe</dt><dd>${D.jefe}</dd>`:''}<dt>Ventas</dt><dd>${plata(D.venta)}</dd><dt>Propinas</dt><dd>${plata(D.prop)}</dd>${re?`<dt>Ganancia de otras sucursales</dt><dd>${plata(re)}</dd>`:''}<dt>Alquiler, gastos${S.up.ayudante?' y sueldos':''}</dt><dd>${plata(-gs)}</dd><dt class="z">Resultado del día</dt><dd class="z">${plata(neto)}</dd>${D.mejor>2?`<dt>Mejor racha</dt><dd>${D.mejor} pedidos</dd>`:''}<dt>Fama</dt><dd>${D.fama<0?'':'+'}${Math.round(D.fama)}</dd></dl>`+(D.res.length?`<div class="st"><h3>Reseñas del día</h3>${D.res.sort((a,b)=>a.e-b.e).slice(0,3).map(r=>`<p><i aria-label="${r.e} de 5">${'★'.repeat(r.e)+'☆'.repeat(5-r.e)}</i> ${r.t} <b>${r.n}</b></p>`).join('')}</div>`:'');
   if(S.caja<0){
     mostrar(`<div class="t"><h2>No alcanzó para los gastos</h2><p>El proveedor te da otra oportunidad.</p></div><div class="b">${dl}<p>Un consejo: poné la próxima carne en la plancha mientras armás la hamburguesa anterior.</p>${selDif()}<div class="ac"><button class="go" id="o1">Reintentar el día</button><button id="o2">Volver al inicio</button></div></div>`);
@@ -1203,7 +1217,7 @@ function start(d){
   if(d?.DIF in DIFS)DIF=d.DIF;
   if(d?.S?.up&&!d.S.prueba){S=migra(d.S)}
   grill=[null,null];board=[[],[]];slots=[0,0,0].map(()=>({g:null,sucio:false}));PU=puestos();
-  ro.observe(cv);tam();if(d?.S?.up&&d.en&&!d.S.prueba){D=null;tienda()}else location.hash==='#desafio'?introDesafio():inicio();requestAnimationFrame(cuadro);document.fonts?.ready.then(fondo);
+  ro.observe(cv);tam();if(d?.S?.up&&d.en&&!d.S.prueba){D=null;tienda()}else {const w=ganoGuardado();w?pideNombre(w):location.hash==='#desafio'?introDesafio():inicio()}requestAnimationFrame(cuadro);document.fonts?.ready.then(fondo);
 }
 window.claude?.hot?.snapshot?.(()=>({DIF,S:modo==='juego'||modo==='pausa'?JSON.parse(antes):S,en:modo!=='menu'}));
 const carga=(i,u)=>new Promise(r=>{i.onload=i.onerror=r;i.src=u});
